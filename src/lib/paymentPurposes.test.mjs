@@ -8,6 +8,10 @@ import { fakeSupabase } from './testing/fakeSupabase.mjs'
 
 const buyer = { id: 'buyer-1', email: 'b@example.com' }
 
+// The tests below exercise the holding purposes themselves, so the switch is on for them.
+// The tests at the end of this file prove the default is OFF.
+process.env.PAYMENTS_HOLDING_ENABLED = 'true'
+
 test('the built-in purposes are registered', () => {
   assert.deepEqual(registeredPurposes(), [
     'contact_unlock_credits', 'escrow_payment', 'hostel_listing_fee',
@@ -125,4 +129,38 @@ test('a channel switched off in the registry refuses to charge', async () => {
     }),
     (err) => err instanceof PaymentError && err.status === 409,
   )
+})
+
+test('holding purposes are refused with a 503 unless PAYMENTS_HOLDING_ENABLED is exactly "true"', async () => {
+  const saved = process.env.PAYMENTS_HOLDING_ENABLED
+  try {
+    for (const value of [undefined, '', 'false', '1', 'TRUE', 'yes']) {
+      if (value === undefined) delete process.env.PAYMENTS_HOLDING_ENABLED
+      else process.env.PAYMENTS_HOLDING_ENABLED = value
+      for (const purpose of ['escrow_payment', 'transaction_escrow', 'hotel_booking']) {
+        await assert.rejects(
+          () => resolvePayment(fakeSupabase(), { purpose, subject: {}, reference: 'r', user: buyer }),
+          (err) => err instanceof PaymentError && err.status === 503,
+          `${purpose} with ${String(value)}`,
+        )
+      }
+    }
+  } finally {
+    if (saved === undefined) delete process.env.PAYMENTS_HOLDING_ENABLED
+    else process.env.PAYMENTS_HOLDING_ENABLED = saved
+  }
+})
+
+test("DealMatch's own fees are not affected by the holding switch", async () => {
+  const saved = process.env.PAYMENTS_HOLDING_ENABLED
+  delete process.env.PAYMENTS_HOLDING_ENABLED
+  try {
+    const tables = { platform_fees: [{ key: 'unlock_credit_single', value: 500, is_active: true }] }
+    const plan = await resolvePayment(fakeSupabase(tables), {
+      purpose: 'contact_unlock_credits', subject: { pack: 'unlock_credit_single' }, reference: 'r', user: buyer,
+    })
+    assert.equal(plan.amountNaira, 500)
+  } finally {
+    if (saved !== undefined) process.env.PAYMENTS_HOLDING_ENABLED = saved
+  }
 })
