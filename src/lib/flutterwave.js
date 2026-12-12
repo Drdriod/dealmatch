@@ -299,13 +299,13 @@ function openTransferModal({ account, error, onPaid, onClose }) {
     const priceLine = hasVat ? line('Price', formatNaira(account.priceNaira)) : null
     const vatLine = hasVat ? line(`VAT (${Number(account.vatRatePct)}%) on DealMatch's fee`, formatNaira(account.vatNaira)) : null
     const amountLine = line(hasVat ? 'Total to send' : 'Amount', formatNaira(account.amountNaira))
-    const expiryLine = line('Account valid until', account.expiresAt ? new Date(account.expiresAt).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' }) : 'See your payment')
+    const expiryLine = line('Pay before', account.expiresAt ? new Date(account.expiresAt).toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' }) : 'See your payment')
 
     Object.assign(status.style, { color: '#17211B', fontWeight: '600' })
     status.textContent = 'Waiting for your transfer. This updates automatically once it arrives.'
 
     const note = document.createElement('p')
-    note.textContent = 'Only send from your own bank account. If you close this window after sending, the payment is still confirmed automatically.'
+    note.textContent = 'This account number only works for a few minutes, so send the transfer now. If it expires, start the payment again and use the new account number. Only send from your own bank account. If you close this window after sending, the payment is still confirmed automatically.'
     Object.assign(note.style, { margin: '12px 0 0', fontSize: '12px', color: '#5C665F' })
 
     // "I have already paid": asks the server to look for the transfer now, so the payer does not

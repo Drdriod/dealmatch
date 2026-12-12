@@ -47,9 +47,9 @@ test('stuck payout alert names the payout, transfer and status', () => {
 
 test('payment return copy depends on whether the payer overpaid or was short', () => {
   assert.equal(buildNotification('payment_return_overpaid', 'u1', { amountKobo: 120000 }, at).title,
-    'We will return your extra payment')
+    'Your extra payment is being returned')
   assert.equal(buildNotification('payment_return_short', 'u1', { amountKobo: 120000 }, at).message,
-    'We received ₦1,200 of the price. Please contact us to complete or refund it.')
+    'We received ₦1,200, which is less than the price, so the payment was not completed. Our payment partner returns part payments automatically. If it is not back in your account, contact us. To pay again, start a new payment for the full amount.')
 })
 
 test('an unapplied payment tells the payer we will return it, and where to look', () => {
@@ -62,7 +62,7 @@ test('an unapplied payment tells the payer we will return it, and where to look'
 test('refund alert for staff points at Monetisation', () => {
   const n = buildNotification('refund_due', 'a1', { reason: 'overpaid', reference: 'REF-1', amountKobo: 250000 }, at)
   assert.equal(n.title, 'Money to return')
-  assert.equal(n.message, 'overpaid payment REF-1: ₦2,500. Return it from Monetisation.')
+  assert.equal(n.message, 'overpaid payment REF-1: ₦2,500. Flutterwave usually returns these automatically: check there first, and return it from Monetisation only if it has not been returned.')
   assert.equal(n.link, '/admin/monetisation')
 })
 

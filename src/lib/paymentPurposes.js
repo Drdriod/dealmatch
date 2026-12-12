@@ -19,8 +19,11 @@ export class PaymentError extends Error {
 
 export const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
-// A dynamic virtual account can be paid for 24 hours.
-export const VA_TTL_SECONDS = 86400
+// A dynamic virtual account can be paid for 15 minutes. Flutterwave support told us in writing
+// (12 Dec 2026) that the expiry period is 10 to 15 minutes and that a late transfer is declined,
+// so this is the longest window we ask for. The page shows the expiry time Flutterwave returns,
+// so what the customer sees is whatever Flutterwave actually set.
+export const VA_TTL_SECONDS = 900
 
 const UNLOCK_PACKS = { unlock_credit_single: 1, unlock_credit_pack_5: 5 } // key -> credits
 const PRO_PLAN_FEE = { monthly: 'professional_monthly', annual: 'professional_annual' }

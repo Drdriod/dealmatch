@@ -60,8 +60,8 @@ const KINDS = {
   }),
 
   payment_return_overpaid: ({ amountKobo }) => ({
-    title: 'We will return your extra payment',
-    message: `You paid ${money(amountKobo)} more than the price. We will return it to you.`,
+    title: 'Your extra payment is being returned',
+    message: `You paid ${money(amountKobo)} more than the price. Our payment partner returns the extra to your bank account automatically. If you do not see it back, contact us.`,
     link: '/wallet',
   }),
 
@@ -73,13 +73,13 @@ const KINDS = {
 
   payment_return_short: ({ amountKobo }) => ({
     title: 'Your payment is short',
-    message: `We received ${money(amountKobo)} of the price. Please contact us to complete or refund it.`,
+    message: `We received ${money(amountKobo)}, which is less than the price, so the payment was not completed. Our payment partner returns part payments automatically. If it is not back in your account, contact us. To pay again, start a new payment for the full amount.`,
     link: '/wallet',
   }),
 
   refund_due: ({ reason, reference, amountKobo }) => ({
     title: 'Money to return',
-    message: `${reason} payment ${reference}: ${money(amountKobo)}. Return it from Monetisation.`,
+    message: `${reason} payment ${reference}: ${money(amountKobo)}. Flutterwave usually returns these automatically: check there first, and return it from Monetisation only if it has not been returned.`,
     link: '/admin/monetisation',
   }),
 }

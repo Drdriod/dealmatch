@@ -90,7 +90,7 @@ test('a different transfer into a paid account is still returned to the payer', 
   } finally { restore() }
 })
 
-test('a short payment counts once however many times its charge is delivered', async () => {
+test('a short payment counts once, and never counts toward a later transfer', async () => {
   const restore = quiet()
   try {
     const { svc, charge, row } = setup()
@@ -99,8 +99,11 @@ test('a short payment counts once however many times its charge is delivered', a
     assert.equal(await creditToEvent(svc, part), null) // a webhook retry
     assert.equal(row().paid_kobo, 300000, 'not 600000')
     assert.equal(row().status, 'underpaid')
-    // The top-up completes it.
-    const event = await creditToEvent(svc, charge('top-up', 2000))
+    // Flutterwave returns short transfers, so 3000 + 2000 is NOT enough: still not paid.
+    assert.equal(await creditToEvent(svc, charge('second-short', 2000)), null)
+    assert.equal(row().status, 'underpaid')
+    // One transfer that covers the whole price completes it.
+    const event = await creditToEvent(svc, charge('full', 5000))
     assert.equal(event.data.reference, row().reference)
     assert.equal(row().status, 'paid')
   } finally { restore() }
