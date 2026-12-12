@@ -11,7 +11,7 @@ import { draftKey, readDraft, writeDraft, removeDraft, sanitizeDraft, DRAFT_TTL_
  * `value` is saved shortly after every change. An untouched form saves nothing.
  * `onRestore` is called once, on load, with the saved value.
  */
-export function useFormDraft(name, value, onRestore, { userId, enabled = true, omit = [], ttlMs = DRAFT_TTL_MS } = {}) {
+export function useFormDraft(name, value, onRestore, { userId, enabled = true, omit = [], ttlMs = DRAFT_TTL_MS, storage = 'local', hasContent = null } = {}) {
   const key = draftKey(name, userId)
   const [restored, setRestored] = useState(false)
   const [hydratedKey, setHydratedKey] = useState(null)
@@ -27,23 +27,28 @@ export function useFormDraft(name, value, onRestore, { userId, enabled = true, o
   useEffect(() => {
     if (!enabled) return
     stopped.current = false
-    const saved = readDraft(key, ttlMs)
-    if (saved?.data) {
+    // Older versions kept this draft in long-term storage; remove that copy.
+    if (storage === 'session') removeDraft(key, 'local')
+    const saved = readDraft(key, ttlMs, Date.now(), storage)
+    // A draft with nothing worth keeping (for example only a changed tab) is dropped and never announced.
+    if (saved?.data && hasContent && !hasContent(saved.data)) removeDraft(key, storage)
+    else if (saved?.data) {
       try { restoreRef.current?.(saved.data); setRestored(true) } catch { /* a bad draft is ignored */ }
     }
     setHydratedKey(key)
-  }, [key, enabled, ttlMs])
+  }, [key, enabled, ttlMs, storage]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Save shortly after each change, once restoring has finished.
   const json = JSON.stringify(sanitizeDraft(value, omit))
   useEffect(() => {
     if (!enabled || hydratedKey !== key || stopped.current) return undefined
     const t = setTimeout(() => {
-      if (json === startJson.current) removeDraft(key)
-      else writeDraft(key, JSON.parse(json))
+      const parsed = JSON.parse(json)
+      if (json === startJson.current || (hasContent && !hasContent(parsed))) removeDraft(key, storage)
+      else writeDraft(key, parsed, Date.now(), storage)
     }, 400)
     return () => clearTimeout(t)
-  }, [json, key, enabled, hydratedKey])
+  }, [json, key, enabled, hydratedKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Save straight away when the tab is hidden or closed.
   useEffect(() => {
@@ -51,7 +56,8 @@ export function useFormDraft(name, value, onRestore, { userId, enabled = true, o
     const flush = () => {
       if (stopped.current || hydratedKey !== key) return
       const j = JSON.stringify(sanitizeDraft(latest.current, omit))
-      if (j !== startJson.current) writeDraft(key, JSON.parse(j))
+      const parsed = JSON.parse(j)
+      if (j !== startJson.current && (!hasContent || hasContent(parsed))) writeDraft(key, parsed, Date.now(), storage)
     }
     const onHide = () => { if (document.visibilityState === 'hidden') flush() }
     window.addEventListener('pagehide', flush)
@@ -65,9 +71,9 @@ export function useFormDraft(name, value, onRestore, { userId, enabled = true, o
   // Forget the draft (after a successful submit, or "start over").
   const clear = useCallback(() => {
     stopped.current = true
-    removeDraft(key)
+    removeDraft(key, storage)
     setRestored(false)
-  }, [key])
+  }, [key, storage])
 
   return { restored, clear, dismiss: () => setRestored(false) }
 }

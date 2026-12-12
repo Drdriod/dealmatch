@@ -131,7 +131,13 @@ export default function AuthPage() {
         setVerificationSent(true)
       }
     },
-    { omit: ['password'] },
+    {
+      omit: ['password'],
+      // Name, email and phone stay only while this tab is open, so nothing lingers on a shared computer.
+      storage: 'session',
+      // Switching tabs alone is not worth keeping or announcing.
+      hasContent: (d) => Boolean(d.verificationSent || (d.form && (d.form.fullName || d.form.username || d.form.email || d.form.phone))),
+    },
   )
 
   // Resend countdown
