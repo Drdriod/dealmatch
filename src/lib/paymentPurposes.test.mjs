@@ -126,3 +126,8 @@ test('a channel switched off in the registry refuses to charge', async () => {
     (err) => err instanceof PaymentError && err.status === 409,
   )
 })
+
+test('the payment window follows what Flutterwave told us: no longer than 15 minutes, no shorter than 10', async () => {
+  const { VA_TTL_SECONDS } = await import('./paymentPurposes.js')
+  assert.ok(VA_TTL_SECONDS >= 600 && VA_TTL_SECONDS <= 900, `window is ${VA_TTL_SECONDS}s`)
+})

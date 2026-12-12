@@ -509,10 +509,11 @@ const jsonResources = {
       // Identity documents are removed 90 days after account deletion (ADR-009).
       purged = await purgeIdentityDocs(maint)
       // Hotel bookings never paid within the payment window release their rooms.
-      // The virtual account expires after 24 hours; 48 hours leaves room for a
-      // late bank transfer to be seen before the booking is closed.
+      // The virtual account expires after 15 minutes and Flutterwave declines a late transfer, so
+      // an hour is plenty before the booking is closed. The check runs daily, so a booking may be
+      // closed up to a day after that; rooms are not counted as held after the window either way.
       const { data: released, error: releaseErr } = await cancelUnpaidBookings(
-        maint, new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString(),
+        maint, new Date(Date.now() - 60 * 60 * 1000).toISOString(),
       )
       if (releaseErr) console.error('cron: releasing unpaid hotel bookings failed:', releaseErr.message)
       else released_bookings = released?.length ?? 0

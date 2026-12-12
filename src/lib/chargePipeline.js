@@ -14,7 +14,7 @@ import { recordMoneyToReturn, runChargePurpose } from './chargePurposes.js'
 import {
   recordReferralRewards, insertTaxLedgerRow, recordGatewayCost, upsertPaymentRecord,
   findVirtualAccountByNumber, markVirtualAccountUnderpaid, markVirtualAccountPaid,
-  resolveUnderpaidRefunds, claimVirtualAccountFulfilment, markVirtualAccountFulfilled,
+  claimVirtualAccountFulfilment, markVirtualAccountFulfilled,
   releaseVirtualAccountClaim, paymentRecordExists, listUnfulfilledPaidAccounts,
   listOpenVirtualAccounts,
 } from '../data/webhookRepository.js'
@@ -94,20 +94,23 @@ export async function creditToEvent(svc, charge) {
     if (counted.includes(charge.id)) return null
     // A different transfer into an account that is already paid: never granted twice. The money
     // is returned to the payer.
-    await recordMoneyToReturn(svc, row, paidKobo, 'overpaid', 'Transfer received after the payment was complete', 'charge:' + charge.id)
+    await recordMoneyToReturn(svc, row, paidKobo, 'overpaid', 'Transfer received after the payment was complete. Flutterwave normally returns it automatically: check in Flutterwave before returning it yourself.', 'charge:' + charge.id)
     return null
   }
 
   // A retried or re-scanned charge that is already in the running total is not added again.
   if (counted.includes(charge.id)) return null
 
-  // Running total for this account. A second transfer tops up a short payment.
-  const totalKobo = Number(row.paid_kobo || 0) + paidKobo
+  // Each transfer stands on its own. Flutterwave told us in writing (12 Dec 2026) that a transfer
+  // that is too small or too large is returned to the payer automatically, so a short transfer can
+  // no longer be counted toward a later one: it may already have been sent back. Money is only
+  // ever granted against a single transfer that covers the whole price.
+  const totalKobo = paidKobo
   const countedNow = [...counted, charge.id]
   if (totalKobo < expectedKobo) {
     const { data: moved } = await markVirtualAccountUnderpaid(svc, row, totalKobo, countedNow)
     if (!moved || moved.length === 0) return null // another delivery changed the total first
-    await recordMoneyToReturn(svc, row, totalKobo, 'underpaid', 'Part payment held until topped up or returned', 'short:' + row.reference)
+    await recordMoneyToReturn(svc, row, totalKobo, 'underpaid', 'Short payment. Flutterwave normally returns it automatically: check in Flutterwave before returning it yourself.', 'short:' + charge.id)
     console.warn('Underpaid virtual account payment:', row.reference, totalKobo, expectedKobo)
     return null
   }
@@ -118,13 +121,9 @@ export async function creditToEvent(svc, charge) {
   // Take the lease straight away so a retry that arrives mid-run does not start a second run.
   await claimVirtualAccountFulfilment(svc, row.reference)
 
-  // The short payment is now complete, so it is no longer owed back.
-  if (Number(row.paid_kobo || 0) > 0) {
-    await resolveUnderpaidRefunds(svc, row.reference)
-  }
   const excessKobo = totalKobo - expectedKobo
   if (excessKobo > 0) {
-    await recordMoneyToReturn(svc, row, excessKobo, 'overpaid', 'Paid more than the price', 'charge:' + charge.id)
+    await recordMoneyToReturn(svc, row, excessKobo, 'overpaid', 'Paid more than the price. Flutterwave normally returns the extra automatically: check in Flutterwave before returning it yourself.', 'charge:' + charge.id)
   }
 
   return buildEvent(row, expectedKobo)
