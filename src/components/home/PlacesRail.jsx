@@ -11,7 +11,9 @@ export default function PlacesRail() {
   useEffect(() => { fetchPlacesNearYou(8).then(setPlaces) }, [])
 
   // No listings yet: hide the section instead of showing an empty state.
-  if (places !== null && places.length === 0) return null
+  // Show nothing until the answer is in, and nothing if there is none. Rendering a loading
+  // skeleton first made the whole section flash and then vanish while the platform has no listings.
+  if (places === null || places.length === 0) return null
 
   return (
     <section className="py-10 px-6" style={{ backgroundColor: 'var(--dm-cream-deep)' }}>
@@ -26,23 +28,9 @@ export default function PlacesRail() {
           </Link>
         </div>
 
-        {places === null ? (
-          <div className="flex gap-4 overflow-hidden">
-            {[0, 1, 2].map(i => (
-              <div key={i} className="flex-shrink-0 rounded-3xl overflow-hidden animate-pulse" style={{ width: 260, backgroundColor: 'white', border: '1px solid var(--dm-line)' }}>
-                <div style={{ aspectRatio: '4 / 3', backgroundColor: '#EFE6D8' }} />
-                <div className="p-4 space-y-2">
-                  <div className="h-3 w-2/3 rounded" style={{ backgroundColor: '#EFE6D8' }} />
-                  <div className="h-3 w-1/2 rounded" style={{ backgroundColor: '#EFE6D8' }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : places.length > 0 ? (
-          <Rail>
-            {places.map(p => <PlaceCard key={p.id} place={p} />)}
-          </Rail>
-        ) : null}
+        <Rail>
+          {places.map(p => <PlaceCard key={p.id} place={p} />)}
+        </Rail>
       </div>
     </section>
   )

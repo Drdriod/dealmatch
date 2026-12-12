@@ -169,7 +169,8 @@ export default function TestimonialsSection() {
   }, [isAuthenticated, user])
 
   // Nothing to show and nobody signed in to add one: hide the section.
-  if (!loading && testimonials.length === 0 && !isAuthenticated) return null
+  // Wait for the answer before drawing anything, so the heading does not flash and vanish.
+  if (loading || (testimonials.length === 0 && !isAuthenticated)) return null
 
   return (
     <section className="py-24 px-6" style={{ backgroundColor: 'var(--dm-cream)' }}>
@@ -201,7 +202,7 @@ export default function TestimonialsSection() {
           </div>
         </FadeUp>
 
-        {loading ? null : testimonials.length === 0 ? (
+        {testimonials.length === 0 ? (
           <p className="text-center text-sm" style={{ color: 'var(--dm-warm)' }}>
             Be the first to share your DealMatch story.
           </p>
