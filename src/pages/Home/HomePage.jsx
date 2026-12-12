@@ -128,13 +128,13 @@ export default function HomePage() {
           </motion.div>
         </div>
 
-        <div className="relative bg-forest-pale lg:bg-transparent px-5 py-6 sm:px-7 lg:p-0 min-h-[260px] lg:min-h-[560px] overflow-hidden">
+        <div className="relative bg-forest-pale lg:bg-transparent lg:min-h-[560px] overflow-hidden">
           <div className="hidden lg:block absolute inset-0 bg-forest-pale" />
-          <div className="relative h-full flex items-center lg:px-10">
-            <div className="relative w-full max-w-[560px] mx-auto">
-              {/* One piece: the photo, with frosted-glass chips sitting inside it. The
-                  corners are a soft water-drop shape (one tighter corner). */}
-              <div className="relative rounded-[44px_44px_44px_14px] overflow-hidden shadow-soft bg-cream-deep" style={{ aspectRatio: '4 / 3' }}>
+          <div className="relative h-full flex items-center lg:contents">
+            <div className="relative w-full lg:contents">
+              {/* One piece: the photo, with frosted-glass chips sitting inside it. The photo runs edge to edge
+                  of its panel on every screen size. */}
+              <div className="relative w-full aspect-[16/9] sm:aspect-[2/1] lg:aspect-auto lg:absolute lg:inset-0 overflow-hidden bg-cream-deep">
                 {HERO_SLIDES.map((slide, i) => (
                   <img key={slide.src} src={slide.src} alt={i === heroIdx ? slide.alt : ''} aria-hidden={i !== heroIdx}
                     width="800" height="280" decoding="async"
@@ -143,11 +143,11 @@ export default function HomePage() {
                     style={{ opacity: i === heroIdx ? 1 : 0 }} />
                 ))}
                 <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(23,52,40,0.18) 0%, transparent 35%, rgba(23,52,40,0.62) 100%)' }} />
-                <div className="absolute top-4 right-4 sm:top-5 sm:right-5 flex items-center gap-2 rounded-[999px_999px_999px_8px] bg-forest-dark/40 backdrop-blur-xl border border-white/30 shadow-lg text-white text-[11px] font-bold py-1.5 pl-1.5 pr-4">
+                <div className="absolute top-4 right-4 sm:top-5 sm:right-5 lg:top-7 lg:right-7 flex items-center gap-2 rounded-[999px_999px_999px_8px] bg-forest-dark/40 backdrop-blur-xl border border-white/30 shadow-lg text-white text-[11px] font-bold py-1.5 pl-1.5 pr-4">
                   <span className="w-7 h-7 rounded-full bg-sun text-deep flex items-center justify-center"><PinMark size={14} /></span>
                   AI + location matched
                 </div>
-                <div className="absolute left-3 right-3 bottom-3 sm:left-5 sm:right-5 sm:bottom-5 flex items-center gap-3.5 rounded-[28px_28px_28px_8px] bg-forest-dark/45 backdrop-blur-xl border border-white/30 shadow-lg p-3 pr-5 text-white">
+                <div className="absolute left-3 right-3 bottom-3 sm:left-5 sm:right-5 sm:bottom-5 lg:left-8 lg:right-8 lg:bottom-8 flex items-center gap-3.5 rounded-[28px_28px_28px_8px] bg-forest-dark/45 backdrop-blur-xl border border-white/30 shadow-lg p-3 pr-5 text-white">
                   <span className="w-11 h-11 flex-shrink-0 rounded-full bg-terracotta text-white flex items-center justify-center shadow-glow"><PinMark size={18} /></span>
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-[14px] truncate">{HERO_SLIDES[heroIdx].title}</p>
