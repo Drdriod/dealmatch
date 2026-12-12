@@ -3,6 +3,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { PROPERTY_PUBLIC_COLUMNS } from './propertyColumns'
 import { insertListingWithPhotos } from './listingWrite'
+import { stripImageMetadata } from './imageClean'
 
 const SUPABASE_URL      = import.meta.env.VITE_SUPABASE_URL
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -258,7 +259,7 @@ export const uploadAvatar = async (userId, file) => {
 
   const { error: uploadError } = await supabase.storage
     .from('avatars')
-    .upload(fileName, file, { cacheControl: '3600', upsert: true, contentType: file.type })
+    .upload(fileName, await stripImageMetadata(file), { cacheControl: '3600', upsert: true, contentType: file.type })
 
   if (uploadError) return { url: null, error: uploadError }
 
