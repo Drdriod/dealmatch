@@ -194,11 +194,13 @@
 .dark .border-deep\/10 { border-color: rgba(250,246,240,0.10); }
 
 /* ─── Hide scrollbar cross-browser ──────────────────────── */
-.scrollbar-hide {
+.scrollbar-hide,
+.no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 
 /* Respect the operating system's "reduce motion" setting for CSS animations and transitions. */
