@@ -22,7 +22,8 @@ export default function WhatsAppButton() {
   if (!visible) return null
 
   return (
-    <div className="fixed bottom-6 right-4 z-40 flex flex-col items-end gap-3">
+    // On mobile the fixed tab bar (about 56px plus the safe area) sits at the bottom, so lift the button above it.
+    <div className="fixed right-4 z-40 flex flex-col items-end gap-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-6">
       <AnimatePresence>
         {open && (
           <motion.div

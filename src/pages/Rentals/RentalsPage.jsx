@@ -368,13 +368,13 @@ export default function RentalsPage() {
     <div className="min-h-screen pt-20 pb-16" style={{ backgroundColor:'var(--dm-cream-deep)' }}>
       <div className="max-w-6xl mx-auto px-4">
 
-        <div className="flex items-center justify-between mb-5">
-          <div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5">
+          <div className="min-w-0">
             <motion.h1 initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.42, ease:[0.22,1,0.36,1] }} className="font-display text-2xl font-black" style={{ color:'var(--dm-deep)' }}>Find a place that fits.</motion.h1>
             <p className="text-xs mt-0.5" style={{ color:'var(--dm-warm)' }}>Discover available places, explore your options and connect with the right match.</p>
           </div>
           {/* View toggle */}
-          <div className="flex rounded-xl overflow-hidden border" style={{ borderColor:'var(--dm-line)' }}>
+          <div className="flex self-start shrink-0 rounded-xl overflow-hidden border" style={{ borderColor:'var(--dm-line)' }}>
             {[['grid','Grid'],['swipe','Swipe']].map(([v,l]) => (
               <button key={v} onClick={() => setViewMode(v)}
                 className="px-3 py-2 text-xs font-semibold transition-all"
