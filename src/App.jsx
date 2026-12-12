@@ -429,7 +429,7 @@ function AnimatedRoutes() {
         {/* ── Auth ──────────────────────────────────── */}
         <Route path="/auth" element={
           <PublicOnlyRoute>
-            <AppShell showNav={false} showFooter={false} showWhatsApp={false}>
+            <AppShell showNav={false} showFooter={false} showWhatsApp={false} showTabBar={false}>
               <Suspense fallback={<PageSkeleton />}>
                 <PageTransition><AuthPage /></PageTransition>
               </Suspense>

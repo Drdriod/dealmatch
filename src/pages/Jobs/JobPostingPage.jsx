@@ -20,6 +20,7 @@ import { friendlyDbError } from '@/lib/dbErrors'
 import LeaveReview from './LeaveReview'
 import BidList from './BidList'
 import InvitedProviderPanel from './InvitedProviderPanel'
+import RequestPreviewCard from './RequestPreviewCard'
 
 const MODEL_BY_TOGGLE = {
   book: 'NEAREST_AVAILABLE',       // "I need someone now" -- ADR-009, build now, first
@@ -291,7 +292,7 @@ export default function JobPostingPage() {
           style={{ borderColor: 'var(--dm-line)', backgroundColor: 'white' }}>
           <ArrowLeft size={16} style={{ color: 'var(--dm-deep)' }} />
         </button>
-        <span className="font-display font-black text-base" style={{ color: 'var(--dm-deep)' }}>Post a Request</span>
+        <h1 className="font-display font-black text-base" style={{ color: 'var(--dm-deep)' }}>Post a Request</h1>
         {transaction && (
           <span className="ml-auto text-[11px] font-bold px-2.5 py-1 rounded-full"
             style={{ backgroundColor: 'rgba(200,95,45,0.1)', color: 'var(--dm-terracotta)' }}>
@@ -336,17 +337,19 @@ export default function JobPostingPage() {
               <div>
                 <p className="text-xs font-bold mb-1" style={{ color: 'var(--dm-deep)' }}>What do you need? *</p>
                 <input value={description} onChange={e => setDescription(e.target.value)}
+                  required aria-required="true" aria-label="What do you need?"
                   placeholder="I need a plumber to fix a leaking pipe"
                   className="w-full rounded-xl px-3 py-2.5 text-sm outline-none"
                   style={{ backgroundColor: 'rgba(23,33,27,0.03)', border: '1.5px solid var(--dm-line)', color: 'var(--dm-deep)' }} />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <p className="text-xs font-bold mb-1" style={{ color: 'var(--dm-deep)' }}>Location *</p>
                   <div className="flex items-center gap-1.5 rounded-xl px-3 py-2.5"
                     style={{ backgroundColor: 'rgba(23,33,27,0.03)', border: '1.5px solid var(--dm-line)' }}>
                     <MapPin size={13} style={{ color: 'var(--dm-terracotta)' }} />
                     <input value={location} onChange={e => setLocation(e.target.value)}
+                      required aria-required="true" aria-label="Location"
                       placeholder="e.g. Lekki, Lagos"
                       className="w-full text-sm outline-none bg-transparent" style={{ color: 'var(--dm-deep)' }} />
                   </div>
@@ -378,7 +381,9 @@ export default function JobPostingPage() {
             </button>
           </div>
 
-          <InvitedProviderPanel invitedProvider={invitedProvider} />
+          {invitedProvider
+            ? <InvitedProviderPanel invitedProvider={invitedProvider} />
+            : <RequestPreviewCard description={description} location={location} budget={budget} mode={toggle} />}
           </div>
         )}
 

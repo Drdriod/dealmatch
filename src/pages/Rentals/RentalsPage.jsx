@@ -368,13 +368,13 @@ export default function RentalsPage() {
     <div className="min-h-screen pt-20 pb-16" style={{ backgroundColor:'var(--dm-cream-deep)' }}>
       <div className="max-w-6xl mx-auto px-4">
 
-        <div className="flex items-center justify-between mb-5">
-          <div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5">
+          <div className="min-w-0">
             <motion.h1 initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.42, ease:[0.22,1,0.36,1] }} className="font-display text-2xl font-black" style={{ color:'var(--dm-deep)' }}>Find a place that fits.</motion.h1>
             <p className="text-xs mt-0.5" style={{ color:'var(--dm-warm)' }}>Discover available places, explore your options and connect with the right match.</p>
           </div>
           {/* View toggle */}
-          <div className="flex rounded-xl overflow-hidden border" style={{ borderColor:'var(--dm-line)' }}>
+          <div className="flex self-start shrink-0 rounded-xl overflow-hidden border" style={{ borderColor:'var(--dm-line)' }}>
             {[['grid','Grid'],['swipe','Swipe']].map(([v,l]) => (
               <button key={v} onClick={() => setViewMode(v)}
                 className="px-3 py-2 text-xs font-semibold transition-all"
@@ -437,7 +437,7 @@ export default function RentalsPage() {
         </div>
 
         {loading ? (
-          <div className="text-center py-16" style={{ color:'var(--dm-warm)' }}>
+          <div className="text-center py-16" role="status" style={{ color:'var(--dm-warm)' }}>
             <div className="flex justify-center mb-3"><Key size={40} className="text-terracotta animate-bounce" /></div>
             <p className="text-sm">Finding places...</p>
           </div>
@@ -468,13 +468,27 @@ export default function RentalsPage() {
                 </div>
               ) : (
                 <div className="rounded-3xl p-10 text-center" style={{ backgroundColor:'var(--dm-paper)' }}>
-                  <div className="flex justify-center mb-4"><PartyPopper size={48} className="text-gold" /></div>
-                  <h3 className="font-display font-black text-xl mb-2" style={{ color:'var(--dm-deep)' }}>You've seen everything!</h3>
-                  <p className="text-xs mb-4" style={{ color:'var(--dm-warm)' }}>Got a place of your own to rent out? List it and reach verified seekers.</p>
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <button onClick={loadRentals} className="btn-primary px-8 py-3 text-sm">Refresh</button>
-                    <Link to={emptyListPath(type)} className="text-sm font-bold px-8 py-3 rounded-full border" style={{ borderColor:'var(--dm-terracotta)', color:'var(--dm-terracotta)' }}>List a place</Link>
-                  </div>
+                  {filtered.length === 0 ? (
+                    <>
+                      <div className="flex justify-center mb-4"><Home size={48} className="text-terracotta" /></div>
+                      <h3 className="font-display font-black text-xl mb-2" style={{ color:'var(--dm-deep)' }}>No places here yet</h3>
+                      <p className="text-xs mb-4" style={{ color:'var(--dm-warm)' }}>Tell us what you need and verified providers can come to you, or list a place of your own.</p>
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <Link to="/request" className="btn-primary px-8 py-3 text-sm">Post a request</Link>
+                        <Link to={emptyListPath(type)} className="text-sm font-bold px-8 py-3 rounded-full border" style={{ borderColor:'var(--dm-terracotta)', color:'var(--dm-terracotta)' }}>List a place</Link>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex justify-center mb-4"><PartyPopper size={48} className="text-gold" /></div>
+                      <h3 className="font-display font-black text-xl mb-2" style={{ color:'var(--dm-deep)' }}>You've seen everything!</h3>
+                      <p className="text-xs mb-4" style={{ color:'var(--dm-warm)' }}>Got a place of your own to rent out? List it and reach verified seekers.</p>
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button onClick={loadRentals} className="btn-primary px-8 py-3 text-sm">Refresh</button>
+                        <Link to={emptyListPath(type)} className="text-sm font-bold px-8 py-3 rounded-full border" style={{ borderColor:'var(--dm-terracotta)', color:'var(--dm-terracotta)' }}>List a place</Link>
+                      </div>
+                    </>
+                  )}
                 </div>
               )
             )}
@@ -487,6 +501,7 @@ export default function RentalsPage() {
                   <p className="font-semibold text-sm mb-1" style={{ color:'var(--dm-deep)' }}>No matching places found yet. Try adjusting your search.</p>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-4">
                     <button onClick={() => { setSearch(''); setType('All'); setStateF('All States'); setKindGroup(''); setKindLeaf('') }} className="btn-primary inline-flex px-6 py-2.5 text-sm">Update Search</button>
+                    <Link to="/request" className="text-sm font-bold px-6 py-2.5 rounded-full border" style={{ borderColor:'var(--dm-line)', color:'var(--dm-deep)' }}>Post a request</Link>
                     <Link to={emptyListPath(type)} className="text-sm font-bold px-6 py-2.5 rounded-full border" style={{ borderColor:'var(--dm-terracotta)', color:'var(--dm-terracotta)' }}>{type === 'Buy' || type === 'Land' ? 'List a property for sale' : 'List a place'}</Link>
                   </div>
                 </div>

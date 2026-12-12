@@ -10,6 +10,10 @@
 const PREFIX = 'dm-draft:v1:'
 export const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
+// 'local' keeps a draft across closed tabs. 'session' keeps it only while this tab is open (used for sign-in
+// and sign-up, which hold a name, email and phone that must not linger on a shared or cybercafe computer).
+const area = (kind) => (kind === 'session' ? sessionStorage : localStorage)
+
 export const draftKey = (name, userId) => `${PREFIX}${userId || 'guest'}:${name}`
 
 // Drops anything that cannot or should not be stored: files, blobs, blob:/data: URLs
@@ -35,13 +39,13 @@ export function sanitizeDraft(value, omit = []) {
   return walk(value)
 }
 
-export function readDraft(key, ttlMs = DRAFT_TTL_MS, now = Date.now()) {
+export function readDraft(key, ttlMs = DRAFT_TTL_MS, now = Date.now(), kind = 'local') {
   try {
-    const raw = localStorage.getItem(key)
+    const raw = area(kind).getItem(key)
     if (!raw) return null
     const parsed = JSON.parse(raw)
     if (!parsed || typeof parsed.savedAt !== 'number' || now - parsed.savedAt > ttlMs) {
-      localStorage.removeItem(key)
+      area(kind).removeItem(key)
       return null
     }
     return parsed
@@ -50,26 +54,29 @@ export function readDraft(key, ttlMs = DRAFT_TTL_MS, now = Date.now()) {
   }
 }
 
-export function writeDraft(key, data, now = Date.now()) {
+export function writeDraft(key, data, now = Date.now(), kind = 'local') {
   try {
-    localStorage.setItem(key, JSON.stringify({ savedAt: now, data }))
+    area(kind).setItem(key, JSON.stringify({ savedAt: now, data }))
     return true
   } catch {
     return false
   }
 }
 
-export function removeDraft(key) {
-  try { localStorage.removeItem(key) } catch { /* nothing to remove */ }
+export function removeDraft(key, kind = 'local') {
+  try { area(kind).removeItem(key) } catch { /* nothing to remove */ }
 }
 
 export function clearAllDrafts() {
-  try {
-    const keys = []
-    for (let i = 0; i < localStorage.length; i += 1) {
-      const k = localStorage.key(i)
-      if (k && k.startsWith(PREFIX)) keys.push(k)
-    }
-    keys.forEach((k) => localStorage.removeItem(k))
-  } catch { /* storage unavailable */ }
+  for (const kind of ['local', 'session']) {
+    try {
+      const store = area(kind)
+      const keys = []
+      for (let i = 0; i < store.length; i += 1) {
+        const k = store.key(i)
+        if (k && k.startsWith(PREFIX)) keys.push(k)
+      }
+      keys.forEach((k) => store.removeItem(k))
+    } catch { /* storage unavailable */ }
+  }
 }

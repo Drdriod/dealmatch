@@ -179,7 +179,17 @@ export default function ForumPage() {
   useEffect(() => { load() }, [load])
 
   if (state.loading) {
-    return <div className="min-h-[50vh] flex items-center justify-center text-gray-400 text-sm">Loading…</div>
+    return (
+      <div className="max-w-3xl mx-auto px-4 pt-24 pb-16" role="status" aria-busy="true" aria-label="Loading forum">
+        <div className="h-8 w-2/3 rounded-lg animate-pulse mb-6" style={{ backgroundColor: 'var(--dm-line)' }} />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="rounded-2xl p-4 mb-3 border animate-pulse" style={{ borderColor: 'var(--dm-line)', backgroundColor: 'white' }}>
+            <div className="h-4 w-3/4 rounded mb-3" style={{ backgroundColor: 'var(--dm-line)' }} />
+            <div className="h-3 w-1/2 rounded" style={{ backgroundColor: 'var(--dm-line)' }} />
+          </div>
+        ))}
+      </div>
+    )
   }
   if (state.error) {
     return (

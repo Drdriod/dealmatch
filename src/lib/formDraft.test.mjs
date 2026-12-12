@@ -66,3 +66,21 @@ test('storage that throws never breaks a form', () => {
   assert.doesNotThrow(() => { removeDraft('k'); clearAllDrafts() })
   globalThis.localStorage = real
 })
+
+test('session drafts live only in session storage and are cleared with everything else', () => {
+  const sess = new Map()
+  globalThis.sessionStorage = {
+    getItem: (k) => (sess.has(k) ? sess.get(k) : null),
+    setItem: (k, v) => { sess.set(k, String(v)) },
+    removeItem: (k) => { sess.delete(k) },
+    key: (i) => [...sess.keys()][i] ?? null,
+    get length() { return sess.size },
+  }
+  const key = draftKey('auth')
+  writeDraft(key, { form: { email: 'a@b.c' } }, Date.now(), 'session')
+  assert.equal(readDraft(key), null, 'not in long-term storage')
+  assert.deepEqual(readDraft(key, DRAFT_TTL_MS, Date.now(), 'session').data, { form: { email: 'a@b.c' } })
+  clearAllDrafts()
+  assert.equal(readDraft(key, DRAFT_TTL_MS, Date.now(), 'session'), null)
+  delete globalThis.sessionStorage
+})
