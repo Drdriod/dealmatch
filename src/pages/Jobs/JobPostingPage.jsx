@@ -20,6 +20,7 @@ import { friendlyDbError } from '@/lib/dbErrors'
 import LeaveReview from './LeaveReview'
 import BidList from './BidList'
 import InvitedProviderPanel from './InvitedProviderPanel'
+import RequestPreviewCard from './RequestPreviewCard'
 
 const MODEL_BY_TOGGLE = {
   book: 'NEAREST_AVAILABLE',       // "I need someone now" -- ADR-009, build now, first
@@ -380,7 +381,9 @@ export default function JobPostingPage() {
             </button>
           </div>
 
-          <InvitedProviderPanel invitedProvider={invitedProvider} />
+          {invitedProvider
+            ? <InvitedProviderPanel invitedProvider={invitedProvider} />
+            : <RequestPreviewCard description={description} location={location} budget={budget} mode={toggle} />}
           </div>
         )}
 
