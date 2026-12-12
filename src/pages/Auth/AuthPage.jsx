@@ -593,17 +593,17 @@ export default function AuthPage() {
                   <p className="text-sm text-warm">Create an account to discover opportunities, manage your offers and keep track of your transactions.</p>
                 </div>
 
-                <AuthField id="su-fullName" label="Full name" placeholder="e.g. John Doe"
+                <AuthField id="su-fullName" aria-required="true" label="Full name" placeholder="e.g. John Doe"
                   value={form.fullName} onChange={setField('fullName')}
                   autoComplete="name" autoCapitalize="words" error={submitErrors.fullName} />
 
-                <AuthField id="su-email" label="Email address" type="email" placeholder="your@email.com"
+                <AuthField id="su-email" aria-required="true" label="Email address" type="email" placeholder="your@email.com"
                   hint="We'll send a 6-digit confirmation code to this email."
                   value={form.email} onChange={handleFieldChange('email')}
                   autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                   status={iconFor(fieldStatus.email)} error={errorFor('email')} />
 
-                <AuthField id="su-phone" label="Phone number" type="tel" placeholder="e.g. 08012345678"
+                <AuthField id="su-phone" aria-required="true" label="Phone number" type="tel" placeholder="e.g. 08012345678"
                   hint="Used for WhatsApp contact and account recovery."
                   value={form.phone} onChange={handleFieldChange('phone')}
                   autoComplete="tel" inputMode="tel"
@@ -614,7 +614,7 @@ export default function AuthPage() {
                 <div className="relative"
                   onFocus={() => setPwFocus(true)}
                   onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPwFocus(false) }}>
-                  <AuthField id="su-password" label="Password" placeholder="Create a password"
+                  <AuthField id="su-password" aria-required="true" label="Password" placeholder="Create a password"
                     type={showPass ? 'text' : 'password'}
                     value={form.password} onChange={setField('password')}
                     autoComplete="new-password" error={submitErrors.password}
@@ -663,12 +663,12 @@ export default function AuthPage() {
                   <p className="text-sm text-warm">Sign in to continue where you left off.</p>
                 </div>
 
-                <AuthField id="si-email" label="Email" type="email" placeholder="your@email.com"
+                <AuthField id="si-email" aria-required="true" label="Email" type="email" placeholder="your@email.com"
                   value={form.email} onChange={setField('email')}
                   autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                   error={submitErrors.email} />
 
-                <AuthField id="si-password" label="Password" placeholder="Your password"
+                <AuthField id="si-password" aria-required="true" label="Password" placeholder="Your password"
                   type={showPass ? 'text' : 'password'}
                   value={form.password} onChange={setField('password')}
                   autoComplete="current-password" error={submitErrors.password}

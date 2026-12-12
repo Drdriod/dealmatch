@@ -105,7 +105,7 @@ export default function HomePage() {
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: 'easeOut' }}>
             <div className="eyebrow"><FlagMark size={15} /> Built for Nigeria</div>
             <h1 className="mt-4 text-[clamp(38px,10.5vw,50px)] sm:text-[clamp(48px,4.6vw,72px)] leading-[1.02] max-w-[720px] text-deep">
-              <span className="block">Find the right match.</span>
+              <span className="block">Find the right match.</span>{' '}
               <span className="block">Make the right <em className="not-italic text-terracotta whitespace-nowrap">deal.</em></span>
             </h1>
             <p className="mt-5 mb-6 max-w-[560px] text-base sm:text-[17px] leading-relaxed text-deep/70">

@@ -14,7 +14,9 @@ export default function A11yEffects() {
   useEffect(() => {
     const setTitle = () => {
       const h1 = document.querySelector('main h1, h1')
-      document.title = titleFor(h1?.textContent) || DEFAULT_TITLE
+      // innerText keeps a space between stacked lines (block spans), which textContent would run together.
+      const text = (h1?.innerText || h1?.textContent || '').replace(/\s+/g, ' ').trim()
+      document.title = titleFor(text) || DEFAULT_TITLE
     }
     // Pages load lazily, so read the heading shortly after navigation, and once more for slow loads.
     const t1 = setTimeout(setTitle, 350)
