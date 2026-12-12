@@ -221,9 +221,20 @@ registerPaymentPurpose('payment_test', paymentTest)
 
 // Look up the handler for a purpose and run it. Unknown purposes are refused,
 // including names that exist on Object.prototype.
+// Purposes where the customer's money (a job, a property deposit or a room charge) lands in
+// DealMatch's Flutterwave balance before it reaches the other party. They stay switched off
+// until the staged direct-payment model and the lawyer's review are in place. DealMatch's own
+// fees (subscriptions, unlock credits, listing fees) are not affected. The switch only stops a
+// NEW payment from being started; a payment already made is still fulfilled by the webhook.
+export const HOLDING_PURPOSES = Object.freeze(['escrow_payment', 'transaction_escrow', 'hotel_booking'])
+export const holdingPaymentsEnabled = () => process.env.PAYMENTS_HOLDING_ENABLED === 'true'
+
 export async function resolvePayment(svc, { purpose, subject, reference, user }) {
   const handler = Object.prototype.hasOwnProperty.call(handlers, purpose) ? handlers[purpose] : null
   if (!handler) throw new PaymentError('Unknown payment type', 400)
+  if (HOLDING_PURPOSES.includes(purpose) && !holdingPaymentsEnabled()) {
+    throw new PaymentError('This payment option is not available yet. We will tell you when it opens.', 503)
+  }
   return handler(svc, { subject: subject || {}, reference, user })
 }
 
