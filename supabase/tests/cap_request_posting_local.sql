@@ -10,9 +10,9 @@ do $$
 declare a uuid := '00000000-0000-0000-0000-00000000000a'; b uuid := '00000000-0000-0000-0000-00000000000b'; i int; blocked boolean := false;
 begin
   perform set_config('test.uid', a::text, false);
-  for i in 1..10 loop insert into public.transactions(model,requester_id) values ('NEAREST_AVAILABLE',a); end loop;
+  for i in 1..5 loop insert into public.transactions(model,requester_id) values ('NEAREST_AVAILABLE',a); end loop;
   begin insert into public.transactions(model,requester_id) values ('NEAREST_AVAILABLE',a); exception when others then blocked := true; end;
-  if not blocked then raise exception 'FAIL: 11th request in an hour was allowed'; end if;
+  if not blocked then raise exception 'FAIL: 6th request in an hour was allowed'; end if;
   perform set_config('test.uid', b::text, false);
   insert into public.transactions(model,requester_id) values ('MULTI_ATTRIBUTE_REVERSE',b);
   perform set_config('test.uid', a::text, false);
@@ -26,9 +26,9 @@ begin
   -- 30 open limit
   perform set_config('test.uid', b::text, false);
   update public.transactions set created_at = now() - interval '2 hours' where requester_id = b;
-  for i in 1..29 loop insert into public.transactions(model,requester_id,created_at) values ('NEAREST_AVAILABLE',b, now() - interval '3 hours'); end loop;
+  for i in 1..9 loop insert into public.transactions(model,requester_id,created_at) values ('NEAREST_AVAILABLE',b, now() - interval '3 hours'); end loop;
   blocked := false;
   begin insert into public.transactions(model,requester_id) values ('NEAREST_AVAILABLE',b); exception when others then blocked := true; end;
-  if not blocked then raise exception 'FAIL: 31st open request was allowed'; end if;
+  if not blocked then raise exception 'FAIL: 11th open request was allowed'; end if;
   raise notice 'CAP_TESTS_PASSED';
 end $$;

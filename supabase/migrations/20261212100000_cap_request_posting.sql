@@ -3,8 +3,8 @@
 -- PROBLEM: the app inserts requests straight into public.transactions. Nothing limits how many a
 -- single account can post, so one account could flood providers with requests.
 -- CHANGE: a BEFORE INSERT trigger that refuses a new request when the same requester has already
--- posted 10 in the last hour or has 30 still open. These two numbers are starting values chosen by
--- DealMatch engineering, not a business rule from the founder; change them in this function if
+-- posted 5 in the last hour or has 10 still open. These two numbers (5 an hour, 10 open) were set stricter at the founder's request on 12 Dec; they are starting values chosen with
+-- the founder, not a legal or commission rule; change them in this function if
 -- they feel wrong. Service-role and admin inserts (no signed-in user) are not limited.
 -- ROLLBACK: DROP TRIGGER trg_cap_request_posting ON public.transactions;
 --           DROP FUNCTION public.fn_cap_request_posting();
@@ -36,11 +36,11 @@ BEGIN
    WHERE requester_id = NEW.requester_id
      AND model::text IN ('NEAREST_AVAILABLE', 'MULTI_ATTRIBUTE_REVERSE');
 
-  IF v_last_hour >= 10 THEN
+  IF v_last_hour >= 5 THEN
     RAISE EXCEPTION 'You have posted a lot of requests in the last hour. Please wait a little before posting another.'
       USING ERRCODE = 'P0001';
   END IF;
-  IF v_open >= 30 THEN
+  IF v_open >= 10 THEN
     RAISE EXCEPTION 'You have many open requests already. Close or complete some before posting another.'
       USING ERRCODE = 'P0001';
   END IF;
