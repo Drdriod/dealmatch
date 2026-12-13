@@ -59,6 +59,8 @@ import { findListingLatLng } from '../src/data/listingRepository.js'
 import { saveCampaignLead, countCampaignVisit, findPublishedCampaign } from '../src/data/campaignServerRepository.js'
 import { isValidSlug, cleanSource, cleanPhone, validateLead, renderCampaignHtml } from '../src/lib/campaign.js'
 import { sendLeadAlert } from '../src/lib/campaignAlert.js'
+import { parseSignupCheck, shapeSignupResult } from '../src/lib/signupCheck.js'
+import { runSignupLookup } from '../src/data/signupServerRepository.js'
 
 import { listCategories, createCategory, getCategoryBySlug, getCategoryById, updateCategorySchema, getCategoryTree, listChildCategories as listChildCatalogCategories } from '../src/modules/catalog/catalogService.js'
 import { createListing, listMyListings, getListing, getListingForIndexing } from '../src/modules/listings/listingsService.js'
@@ -679,6 +681,25 @@ const jsonResources = {
     const { error } = await countCampaignVisit(svc, slug, cleanSource(source))
     if (error) console.error('campaign-visit failed:', error.message)
     return res.status(200).json({ ok: !error })
+  },
+
+  // Sign-up form lookups (phone, username, device, conflicts). Anonymous by design, so it is
+  // rate-limited per IP and fails closed. The form carries on if this is unavailable, and the
+  // database's own unique rules still stop duplicates. Returns yes or no only, never an email.
+  async ['signup-check'](req, res) {
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+    const rl = await redisRateLimit(req, 'signup-check', 60, 60, true, { failClosed: true })
+    if (!rl.allowed) return res.status(rl.unavailable ? 503 : 429).json({ error: rl.message || 'Too many checks. Please wait a moment.' })
+    const plan = parseSignupCheck(req.body)
+    if (plan.error) return res.status(400).json({ error: plan.error })
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return res.status(503).json({ error: 'Checks are briefly unavailable.' })
+    const svc = createClient(process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } })
+    const { data, error } = await runSignupLookup(svc, plan.rpc, plan.args)
+    if (error) {
+      console.error('signup-check failed:', plan.rpc, error.message)
+      return res.status(500).json({ error: 'Could not check right now.' })
+    }
+    return res.status(200).json(shapeSignupResult(plan.kind, data))
   },
 
   async ['campaign-lead'](req, res) {
