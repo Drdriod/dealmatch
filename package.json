@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/check-public-boundary.mjs && vite build && node scripts/check-public-boundary.mjs dist",
     "preview": "vite preview",
     "check:fitness": "node scripts/check-architecture-fitness.mjs",
     "test": "node --experimental-test-module-mocks --test src/lib/*.test.mjs",
