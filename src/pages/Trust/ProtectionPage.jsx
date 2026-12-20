@@ -6,16 +6,13 @@ import { formatKobo } from '@/lib/money';
 import LoadNotice from '@/components/ui/LoadNotice';
 import { linkCls } from '@/components/ui/styles';
 
-// COUNSEL REVIEW: every sentence here must match what the code does today.
-// Rules reflected: payment held until both sides confirm (dual confirmation),
-// a reported problem pauses release, contact details stay hidden until the fee is paid.
-// Add timing or coverage claims only after counsel and the release code agree.
+// Keep payment information aligned with each transaction type.
 const STEPS = [
   ['Find your match', 'Choose an eligible offer under People or Places.'],
-  ['Fund the transaction', 'Make payment through DealMatch. Your payment goes to DealMatch, not straight to the provider.'],
-  ['Track the transaction', 'Follow the transaction status on the transaction page. The money stays held while the work is done.'],
-  ['Confirm completion', 'The customer and the provider each confirm the work is done.'],
-  ['Payment is released', 'Once both have confirmed, the provider is paid.'],
+  ['Fund the transaction', 'Check the payment recipient, total, release conditions and deadlines. Only proceed if you understand them.'],
+  ['Track the transaction', 'Follow the transaction status on the transaction page. Keep the payment reference and check the recorded status.'],
+  ['Confirm completion', 'Follow the confirmation steps on the transaction. Report problems before confirming completion.'],
+  ['Check settlement', 'Check the release or refund status against the terms of your transaction.'],
 ];
 
 export default function ProtectionPage() {
@@ -31,11 +28,11 @@ export default function ProtectionPage() {
             </li>
           ))}
         </ol>
-        <p>Every step is recorded on the transaction page, so both sides see the same timeline. Keep your deal on DealMatch so it stays protected.</p>
+        <p>Paying for contact details does not fund a transaction or guarantee a refund.</p>
       </Section>
 
       <Section title="If something goes wrong">
-        <p>Either side can report a problem while the work is funded and not finished. Reporting a problem pauses the release of payment. You can add a description and photos or PDF files. DealMatch staff review the case and record a decision with a written reason.</p>
+        <p>Either side can report a problem while the work is funded and not finished. Check the dispute status and contact support immediately if a payment is still scheduled for release. You can add a description and photos or PDF files. DealMatch staff review the case and record a decision with a written reason.</p>
         <p>Open the transaction from your dashboard and choose <span className="font-semibold">Report a problem</span>.</p>
       </Section>
 
