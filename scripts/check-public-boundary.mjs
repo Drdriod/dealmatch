@@ -3,7 +3,7 @@ import { statSync, existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const reserved = /(?:^|[\/"'`])(?:internal-reviews?|orbit-reviews?|dealmatch-review|orbit\/(?:reviews?|governance)|DealMatch-Review-Guide\.md)(?=$|[\/"'`?.#])/i;
-const marker = /Internal review · |Create review task|DealMatch-Review-Guide\.md|@\/modules\/governance\/governance/;
+const marker = /draft\s+pending\s+legal\s+review|pending\s+(?:approval|review)\s+by\s+legal\s+counsel|not yet been approved by legal counsel|Internal review · |Create review task|DealMatch-Review-Guide\.md|@\/modules\/governance\/governance/i;
 const violations = new Set();
 function inspect(dir) {
   if (!existsSync(dir)) return;

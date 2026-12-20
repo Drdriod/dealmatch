@@ -11,7 +11,7 @@ export default function DeleteAccountPage() {
       <div className="max-w-2xl mx-auto px-6">
         <h1 className="font-display font-black text-3xl mb-2" style={{ color: 'var(--dm-deep)' }}>Delete your DealMatch account</h1>
         <p className="text-sm mb-6" style={{ color: '#5C4F49' }}>
-          You can delete your account and personal data yourself, at any time.
+          You can start an account deletion request here. Check for unsettled transactions first.
         </p>
 
         <h2 className="font-bold text-lg mb-2" style={{ color: 'var(--dm-deep)' }}>What is deleted</h2>
@@ -48,7 +48,7 @@ export default function DeleteAccountPage() {
 
         <p className="text-xs mt-8" style={{ color: 'var(--dm-warm)' }}>
           Can't sign in? Email info@dealmatch.com.ng from the address on your account, or message us on WhatsApp at
-          +234 705 739 2060, and we will delete it for you.
+          +234 705 739 2060, or email info@dealmatch.com.ng for help verifying and processing your request.
         </p>
       </div>
     </div>
