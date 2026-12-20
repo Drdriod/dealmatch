@@ -1,4 +1,4 @@
-import { allowed } from '../consent/store.ts'
+import { allowed } from '../consent/store'
 
 // Do not initialise a new vendor or replay events collected before permission.
 function withAnalytics(action) {

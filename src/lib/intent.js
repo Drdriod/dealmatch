@@ -1,4 +1,4 @@
-import { allowed } from '../consent/store.ts'
+import { allowed } from '../consent/store'
 /**
  * Visitor intent
  * ══════════════

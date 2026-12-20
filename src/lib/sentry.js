@@ -1,4 +1,4 @@
-import { allowed, subscribe } from '../consent/store.ts'
+import { allowed, subscribe } from '../consent/store'
 /**
  * Error tracking helpers.
  *

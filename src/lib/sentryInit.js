@@ -1,4 +1,4 @@
-import { allowed } from '../consent/store.ts'
+import { allowed } from '../consent/store'
 /**
  * Sentry start-up, loaded after the first page is on screen (see lib/sentry.js and main.jsx).
  * Keeping the SDK out of the first download makes the first load faster; errors that happen
