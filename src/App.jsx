@@ -1,3 +1,6 @@
+import { Consent, CookieSettings } from './consent/Consent'
+import { allowed, subscribe, historyForSite } from './consent/store'
+import { clearAllDrafts } from './lib/formDraft'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import React, { Suspense, useEffect } from 'react'
 import { Toaster } from 'react-hot-toast'
@@ -104,6 +107,7 @@ function AnimatedRoutes() {
           </Suspense>
         } />
 
+        <Route path="/cookies" element={<AppShell><CookiesPage /></AppShell>} />
         <Route path="/privacy" element={
           <AppShell>
             <Suspense fallback={<PageSkeleton />}>
@@ -632,6 +636,42 @@ const WaLinkResume = () => {
 // ─── Root ─────────────────────────────────────────────────────────────────────
 const basename = import.meta.env.BASE_URL
 
+function MarketplaceConsent() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    function clean() {
+      if (allowed('functional')) return
+      if (historyForSite().length) clearAllDrafts()
+      try {
+        for (const k of ['dm-theme', 'dm_intent_v1', 'dm-pwa-dismissed']) localStorage.removeItem(k)
+      } catch { /* Storage is unavailable. */ }
+    }
+    clean()
+    return subscribe(clean)
+  }, [])
+  return <Consent policy="/cookies" prompt={!['/cookies','/privacy','/terms','/auth/callback'].includes(pathname)}
+    summary="Essential storage keeps you signed in and protects transactions. You can also allow saved preferences and usage diagnostics."
+    purposes={{
+      functional: 'Remember your theme, onboarding choices, form drafts and app installation prompt preferences on this device.',
+      analytics: 'Allow optional usage and error diagnostics, including Sentry error reports where configured.',
+    }} />
+}
+
+function CookiesPage() {
+  return <article className="max-w-2xl mx-auto px-6 pt-24 pb-32 space-y-5">
+    <h1 className="text-3xl font-bold">Cookie Policy</h1>
+    <p>DealMatch Technology Limited · 20 December 2026</p>
+    <p>This policy covers the DealMatch marketplace. Essential browser storage supports sign-in, security, payments and your privacy choices. Payment providers may use their own security technologies during checkout.</p>
+    <h2 className="font-bold text-lg">Optional storage</h2>
+    <p>Functional storage remembers theme and app preferences, onboarding choices and form drafts. Drafts may contain details you type, so use essential storage only on shared devices. Turning off Functional clears these saved preferences and drafts in this browser.</p>
+    <p>Analytics allows usage and error diagnostics where enabled. Error reports may include device details, account identifiers and technical context. We respect Global Privacy Control and Do Not Track for optional tracking. No marketing pixels are enabled here.</p>
+    <h2 className="font-bold text-lg">Change your choice</h2>
+    <p>Use Cookie settings to withdraw consent at any time. This browser stores up to ten dated choices under dm:privacy:1 for up to 180 days. Expired choices are ignored and cleared when the site runs. If storage is blocked or cleared we may ask again. Choices are separate on each website and device.</p>
+    <CookieSettings className="underline font-bold" />
+    <p>Questions? Email info@dealmatch.com.ng or read the <a href="/privacy" className="underline">Privacy Policy</a>.</p>
+  </article>
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
@@ -639,6 +679,7 @@ export default function App() {
           by switching transform animations off, so every page respects it. */}
       <MotionConfig reducedMotion="user">
       <BrowserRouter basename={basename}>
+        <MarketplaceConsent />
         <ThemeProvider>
           <AuthProvider>
             <Toaster

@@ -1,0 +1,32 @@
+.dmc {
+  box-sizing:border-box; padding:22px; background:#fffaf5; color:#2d211b;
+  border:1px solid #dfcdbf; border-radius:20px; box-shadow:0 12px 54px #21150f33;
+  width:min(440px,calc(100vw - 24px)); font:400 14px/1.5 system-ui,sans-serif;
+  max-height:80vh; max-height:80dvh; overflow:auto; overscroll-behavior:contain;
+  text-align:left; color-scheme:light;
+}
+.dmc-banner,.dmc-toast { position:fixed; z-index:2147483000; left:20px; bottom:22px }
+.dmc h2 { margin:0; font:700 21px/1.25 system-ui,sans-serif; letter-spacing:-.025em; color:inherit }
+.dmc p { font-size:14px; line-height:1.5; margin:8px 0 0; color:#54443c }
+.dmc a,.dmc button.dmc-link { text-decoration:underline; text-underline-offset:3px; color:#813614; font-weight:600 }
+.dmc button { font:600 14px system-ui,sans-serif; color:inherit; cursor:pointer; min-height:44px; background:transparent; padding:8px; border:0 }
+.dmc .dmc-link { display:block; margin:4px auto -10px }
+.dmc-actions,.dmc-head { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.dmc-actions { margin-top:16px }
+.dmc-actions button,.dmc .dmc-save { flex:1; background:#39261c; color:white; border-radius:11px }
+.dmc-actions button:hover,.dmc .dmc-save:hover { background:#71371c }
+.dmc :focus-visible { outline:3px solid #ae501e; outline-offset:2px }
+dialog.dmc-dialog { position:fixed; inset:0; margin:auto; padding-top:12px; width:min(488px,calc(100vw - 24px)) }
+dialog.dmc-dialog:not([open]) { display:none }
+.dmc-dialog::backdrop { background:#1c120da6 }
+.dmc-head button { width:44px; font-size:24px }
+.dmc .dmc-row { display:flex; align-items:center; justify-content:space-between; gap:14px; border-top:1px solid #dfcdbf; padding-top:12px; margin-top:12px }
+.dmc .dmc-row p,.dmc .dmc-row span span { display:block; font-size:13px; margin:3px 0 0; color:#54443c }
+.dmc .dmc-row input[type=checkbox] { appearance:auto; margin:0; flex:none; width:22px; height:22px; accent-color:#813614 }
+.dmc summary { cursor:pointer; padding:14px 0; font-weight:600 }
+.dmc .dmc-save { width:100%; background:#863c18; margin-top:6px }
+.dmc-toast { pointer-events:none; width:fit-content; max-width:90vw; padding:12px 18px }
+@media(max-width:640px){
+  .dmc-banner,.dmc-toast { left:12px; bottom:calc(12px + env(safe-area-inset-bottom)); padding:16px; width:calc(100% - 24px) }
+  .dmc-banner { max-height:65dvh }
+}

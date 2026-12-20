@@ -1,3 +1,4 @@
+import { allowed, subscribe } from '../consent/store.ts'
 /**
  * Error tracking helpers.
  *
@@ -10,22 +11,23 @@
 let loading = null
 
 function load() {
-  if (!import.meta.env.VITE_SENTRY_DSN) return Promise.resolve(null)
+  if (!allowed('analytics') || !import.meta.env.VITE_SENTRY_DSN) return Promise.resolve(null)
   if (!loading) {
-    loading = import('./sentryInit.js').then((m) => m.initSentry()).catch(() => null)
+    loading = import('./sentryInit.js').then((m) => allowed('analytics') ? m.initSentry() : (loading = null)).catch(() => null)
   }
   return loading
 }
 
 // Runs fn with the SDK once it is loaded. Never throws, never blocks the caller.
 function withSentry(fn) {
-  load().then((Sentry) => { if (Sentry) { try { fn(Sentry) } catch { /* monitoring must never break the app */ } } })
+  load().then((Sentry) => { if (Sentry && allowed('analytics')) { try { fn(Sentry) } catch { /* monitoring must never break the app */ } } })
 }
 
 // Called once after React has mounted. Waits for the browser to be idle (or 2 seconds at most).
 export function startMonitoring() {
   if (!import.meta.env.VITE_SENTRY_DSN || typeof window === 'undefined') return
   const go = () => { load() }
+  subscribe(go)
   const ric = window.requestIdleCallback
   if (document.readyState === 'complete') (ric ? ric(go, { timeout: 2000 }) : setTimeout(go, 1500))
   else window.addEventListener('load', () => (ric ? ric(go, { timeout: 2000 }) : setTimeout(go, 1500)), { once: true })

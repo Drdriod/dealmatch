@@ -1,3 +1,4 @@
+import { allowed } from '../consent/store.ts'
 /**
  * Sentry start-up, loaded after the first page is on screen (see lib/sentry.js and main.jsx).
  * Keeping the SDK out of the first download makes the first load faster; errors that happen
@@ -18,13 +19,16 @@ export function initSentry() {
     environment: window.location.hostname.endsWith('.vercel.app') ? 'preview' : import.meta.env.MODE,
     release: 'dealmatch@1.4.0',
 
-    // Only send a sample of performance traces - reduces cost
-    tracesSampleRate: import.meta.env.PROD ? 0.1 : 1.0,
+    // Keep automatic sessions, tracing and client outcome uploads disabled.
+    sendClientReports: false,
+    integrations: defaults => defaults.filter(x => !['BrowserSession','BrowserSessions','Session','BrowserTracing'].includes(x.name)),
+    beforeSendTransaction() { return null },
 
     // ── PII Scrubbing ──────────────────────────────────────────
     // NEVER send passwords, tokens, or personal data to Sentry.
     // These patterns are scrubbed from all events before transmission.
     beforeSend(event) {
+      if (!allowed('analytics')) return null
       // Strip request bodies entirely - they may contain passwords
       if (event.request?.data) {
         event.request.data = '[Scrubbed]'
@@ -76,9 +80,7 @@ export function initSentry() {
       'Permission denied to access property',
     ],
 
-    integrations: [
-      Sentry.browserTracingIntegration(),
-    ],
+
   })
 
   }

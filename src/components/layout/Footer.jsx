@@ -1,3 +1,4 @@
+import { CookieSettings } from '@/consent/Consent'
 import { Link } from 'react-router-dom'
 import { Facebook, Instagram } from 'lucide-react'
 import { usePlatformSettings } from '@/hooks/usePlatformSettings'
@@ -76,6 +77,8 @@ export default function Footer() {
             <Link to="/rules" className="hover:text-white transition-colors">Marketplace Rules</Link>
             <Link to="/contact" className="hover:text-white transition-colors">Contact Us</Link>
             <Link to="/about" className="hover:text-white transition-colors">About Us</Link>
+            <CookieSettings className="hover:text-white transition-colors" />
+            <Link to="/cookies" className="hover:text-white transition-colors">Cookie Policy</Link>
             <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
             <Link to="/delete-account" className="hover:text-white transition-colors">Delete Account</Link>

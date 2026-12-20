@@ -4,6 +4,7 @@ export default function PrivacyPage() {
       <div className="max-w-2xl mx-auto px-6">
         <h1 className="font-display font-black text-3xl mb-2" style={{ color: 'var(--dm-deep)' }}>Privacy Policy</h1>
         <p className="text-xs mb-8" style={{ color: 'var(--dm-warm)' }}>Last updated: 20 December 2026</p>
+        <p className="mb-5">Review optional storage and diagnostics in our <a href="/cookies" className="underline">Cookie Policy</a>. Use Cookie settings in the footer to withdraw your choice.</p>
         {[
           { title: '1. Who handles your information', body: 'DealMatch Technology Limited (RC 9655308), Uyo, Akwa Ibom State, Nigeria, operates this marketplace. Email info@dealmatch.com.ng for privacy requests.' },
           { title: '2. Accounts and matching', body: 'We use your contact details, location, preferences, listings, messages and requests to provide the services you ask for and take steps towards transactions. WhatsApp requests include your number, first name and message. Without required information we may be unable to complete the service.' },

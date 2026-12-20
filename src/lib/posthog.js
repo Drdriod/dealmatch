@@ -1,17 +1,25 @@
-import posthog from 'posthog-js'
+import { allowed } from '../consent/store.ts'
+
+// Do not initialise a new vendor or replay events collected before permission.
+function withAnalytics(action) {
+  if (!allowed('analytics')) return
+  import('posthog-js').then(({ default: sdk }) => {
+    if (allowed('analytics')) action(sdk)
+  }).catch(() => {})
+}
 
 // ─── User identification ───────────────────────────────────
 export const identifyUser = (userId, properties = {}) => {
-  try { posthog.identify(userId, properties) } catch (_) {}
+  withAnalytics(sdk => sdk.identify(userId, properties))
 }
 
 export const resetUser = () => {
-  try { posthog.reset() } catch (_) {}
+  withAnalytics(sdk => sdk.reset())
 }
 
 // ─── Event tracking ────────────────────────────────────────
 export const track = (event, properties = {}) => {
-  try { posthog.capture(event, properties) } catch (_) {}
+  withAnalytics(sdk => sdk.capture(event, properties))
 }
 
 // ─── Predefined events ─────────────────────────────────────
