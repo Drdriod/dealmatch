@@ -24,6 +24,7 @@ export function AnalyticsTab() {
 
   const load=useCallback(async()=>{
     setLoading(true)
+    setData(null)
     try{
       const d=await adminFetch('stats'); setData(d)
     }catch{
@@ -39,6 +40,24 @@ export function AnalyticsTab() {
 
   const listingRate=data?.totalProps>0?Math.round((data.activeListings/data.totalProps)*100):0
   const proRate=data?.totalPros>0?Math.round((data.activePros/data.totalPros)*100):0
+
+  // Explicit aggregate allowlist. Never export raw records or gross payment flows.
+  const counts = {
+    users: data?.totalUsers, properties: data?.totalProps, listed: data?.activeListings,
+    professionals: data?.totalPros, active: data?.activePros, enquiries: data?.rentalEnquiries,
+  }
+  const exportable = Object.values(counts).every(n => Number.isSafeInteger(n) && n >= 0 && n <= 1000000000)
+    && counts.listed <= counts.properties && counts.active <= counts.professionals
+  const downloadGrowth = () => {
+    if (!exportable) return
+    const snapshot = { schema: 'dmt-growth-1', kind: 'marketplace', mode: 'live', generated: new Date().toISOString(), ...counts }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot)], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.download = 'growth-marketplace.json'
+    link.href = url
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1500)
+  }
 
   const metrics=[
     {label:'Total Users',value:fmtNum(data?.totalUsers),icon:Users,color:'#5B8DEF'},
@@ -75,6 +94,10 @@ export function AnalyticsTab() {
       <div className="flex items-center justify-between">
         <h3 className="text-white font-bold">Platform Analytics</h3>
         <button onClick={load} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold hover:opacity-70 transition-all" style={{backgroundColor:'rgba(255,255,255,0.06)',color:'rgba(255,255,255,0.5)'}}><RefreshCw size={12}/> Refresh</button>
+      </div>
+      <div>
+        <button type="button" disabled={!exportable} onClick={downloadGrowth} className="text-white font-semibold underline disabled:opacity-50">Download Growth Intelligence report</button>
+        <p className="text-xs text-white/70">{exportable ? 'Private aggregate snapshot. No personal details or payments.' : 'Refresh to load a complete set of counts before exporting.'}</p>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {metrics.map(m=><StatCard key={m.label} icon={m.icon} label={m.label} value={m.value} color={m.color}/>)}
