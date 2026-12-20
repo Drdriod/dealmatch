@@ -1,3 +1,4 @@
+import { allowed } from '../consent/store'
 /**
  * Visitor intent
  * ══════════════
@@ -43,6 +44,7 @@ export function intentForPath(pathname = '') {
 
 export function readIntent() {
   try {
+    if (!allowed('functional')) return null
     const raw = localStorage.getItem(KEY)
     if (!raw) return null
     const rec = JSON.parse(raw)
@@ -56,7 +58,7 @@ export function readIntent() {
 
 /** Remember an intent. `where` (free text) is kept from earlier if not given. */
 export function rememberIntent(intent, { kinds = [], where } = {}) {
-  if (!isIntent(intent)) return
+  if (!allowed('functional') || !isIntent(intent)) return
   try {
     const prev = readIntent()
     localStorage.setItem(KEY, JSON.stringify({

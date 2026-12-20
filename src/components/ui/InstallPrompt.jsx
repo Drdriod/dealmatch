@@ -1,3 +1,4 @@
+import { allowed } from '../../consent/store'
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { Home, X } from 'lucide-react'
@@ -10,7 +11,8 @@ export default function InstallPrompt() {
     const handler = (e) => {
       e.preventDefault()
       setDeferredPrompt(e)
-      const dismissed = localStorage.getItem('dm-pwa-dismissed')
+      let dismissed = false
+      try { dismissed = allowed('functional') && localStorage.getItem('dm-pwa-dismissed') } catch { /* storage blocked */ }
       if (!dismissed) setTimeout(() => setShow(true), 3000)
     }
     window.addEventListener('beforeinstallprompt', handler)
@@ -27,7 +29,7 @@ export default function InstallPrompt() {
 
   const handleDismiss = () => {
     setShow(false)
-    localStorage.setItem('dm-pwa-dismissed', '1')
+    try { if (allowed('functional')) localStorage.setItem('dm-pwa-dismissed', '1') } catch { /* storage blocked */ }
   }
 
   return (

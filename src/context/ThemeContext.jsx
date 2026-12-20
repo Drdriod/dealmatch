@@ -1,20 +1,25 @@
+import { usePermission } from '../consent/Consent'
+import { allowed } from '../consent/store'
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { Moon, Sun } from 'lucide-react'
 
 const ThemeContext = createContext()
 
 export function ThemeProvider({ children }) {
+  const remember = usePermission('functional')
   const [dark, setDark] = useState(() => {
     if (typeof window === 'undefined') return false
     // Only use dark mode if user has explicitly chosen it before
     // Default is always light: ignore system preference
-    return localStorage.getItem('dm-theme') === 'dark'
+    try { return allowed('functional') && localStorage.getItem('dm-theme') === 'dark' } catch { return false }
   })
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
-    localStorage.setItem('dm-theme', dark ? 'dark' : 'light')
-  }, [dark])
+    try {
+      if (remember && allowed('functional')) localStorage.setItem('dm-theme', dark ? 'dark' : 'light')
+    } catch { /* use in-memory theme */ }
+  }, [dark, remember])
 
   return (
     <ThemeContext.Provider value={{ dark, toggle: () => setDark(d => !d) }}>

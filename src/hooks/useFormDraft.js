@@ -1,3 +1,5 @@
+import { usePermission } from '../consent/Consent'
+import { allowed } from '../consent/store'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { draftKey, readDraft, writeDraft, removeDraft, sanitizeDraft, DRAFT_TTL_MS } from '@/lib/formDraft'
 
@@ -11,7 +13,9 @@ import { draftKey, readDraft, writeDraft, removeDraft, sanitizeDraft, DRAFT_TTL_
  * `value` is saved shortly after every change. An untouched form saves nothing.
  * `onRestore` is called once, on load, with the saved value.
  */
-export function useFormDraft(name, value, onRestore, { userId, enabled = true, omit = [], ttlMs = DRAFT_TTL_MS, storage = 'local', hasContent = null } = {}) {
+export function useFormDraft(name, value, onRestore, { userId, enabled: requested = true, omit = [], ttlMs = DRAFT_TTL_MS, storage = 'local', hasContent = null } = {}) {
+  const permission = usePermission('functional')
+  const enabled = requested && permission
   const key = draftKey(name, userId)
   const [restored, setRestored] = useState(false)
   const [hydratedKey, setHydratedKey] = useState(null)
@@ -43,6 +47,7 @@ export function useFormDraft(name, value, onRestore, { userId, enabled = true, o
   useEffect(() => {
     if (!enabled || hydratedKey !== key || stopped.current) return undefined
     const t = setTimeout(() => {
+      if (!allowed('functional')) return
       const parsed = JSON.parse(json)
       if (json === startJson.current || (hasContent && !hasContent(parsed))) removeDraft(key, storage)
       else writeDraft(key, parsed, Date.now(), storage)
@@ -54,7 +59,7 @@ export function useFormDraft(name, value, onRestore, { userId, enabled = true, o
   useEffect(() => {
     if (!enabled) return undefined
     const flush = () => {
-      if (stopped.current || hydratedKey !== key) return
+      if (!allowed('functional') || stopped.current || hydratedKey !== key) return
       const j = JSON.stringify(sanitizeDraft(latest.current, omit))
       const parsed = JSON.parse(j)
       if (j !== startJson.current && (!hasContent || hasContent(parsed))) writeDraft(key, parsed, Date.now(), storage)
