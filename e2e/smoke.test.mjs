@@ -127,3 +127,44 @@ test('the providers page loads with its search prompt and no script errors when 
   assert.deepEqual(errors, [])
   await page.close()
 })
+
+test('property campaign at phone and desktop widths, including consent and attribution', async t => {
+  const { page, errors } = await newPage()
+  t.after(() => page.close())
+  const record = {
+    template: 'property_sale', slug: 'test-sale', title: 'Test property',
+    headline: 'Roadside property on Aka–Obot Idim Road', subheadline: 'Direct road access',
+    facts: [{ label: 'Asking price', value: '₦90,000,000' }, { label: 'Approximate land area', value: '701 m²' },
+      { label: 'Sale type', value: 'Outright sale' }, { label: 'Location', value: 'Ibesikpo Asutan' }],
+    cta_label: 'Send an enquiry', consent_text: 'Contact me about this enquiry', photos: [],
+  }
+  await page.route('**/rpc/get_published_campaign*', r => r.fulfill({ headers: CORS, json: record }))
+  const leads = []
+  await page.route('**/api/platform?resource=campaign-*', r => {
+    if (r.request().url().includes('campaign-lead')) leads.push(r.request().postDataJSON())
+    return r.fulfill({ json: { ok: true } })
+  })
+  await page.goto(BASE + '/l/test-sale?src=buyer&utm_source=mail')
+  await page.getByRole('heading', { name: record.headline }).waitFor({ timeout: 12000 })
+  const reject = page.getByRole('button', { name: 'Reject all', exact: true })
+  if (await reject.isVisible()) await reject.click()
+  for (const width of [320, 390, 768, 1024, 1366]) {
+    await page.setViewportSize({ width, height: 810 })
+    assert.ok(await page.getByText('₦90,000,000').isVisible())
+    assert.ok(await page.locator('main').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'overflow at ' + width)
+  }
+  await page.setViewportSize({ width: 390, height: 810 })
+  await page.locator('a[href="#enquire"]').click()
+  await page.locator('#c-name').fill('Test Buyer')
+  await page.locator('#c-email').fill('buyer@example.org')
+  await page.locator('#enquire button[type=submit]').click()
+  await page.locator('#enquire [role=alert]').waitFor({ timeout: 3000 })
+  assert.equal(leads.length, 0)
+  await page.locator('#enquire input[type=checkbox]').check()
+  await page.locator('#enquire button[type=submit]').click()
+  await page.locator('#enquire [role=status]').waitFor({ timeout: 5000 })
+  assert.equal(leads.length, 1)
+  assert.equal(leads[0].source, 'buyer')
+  assert.equal(leads[0].utm.utm_source, 'mail')
+  assert.deepEqual(errors, [])
+})

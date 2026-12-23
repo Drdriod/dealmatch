@@ -77,8 +77,34 @@ export function validateLead({ name, phone, email, consent }) {
   return null
 }
 
+// Temporary compatibility for deployments still returning the original Aka Road record.
+// Apply only after the published-only lookup, in both browser and preview renderers.
+// Do not replace later admin edits or embed the original street number in the bundle.
+export function publicCampaign(page) {
+  if (page?.slug !== 'commercial-property-for-sale' || page.template !== 'property_sale'
+    || page.headline !== 'A Prime Roadside Property Acquisition Opportunity'
+    || !page.facts?.some(f => f.label === 'Location' && /^\d+\s+Obot Idim, Aka Road/i.test(f.value))) return page
+
+  return {
+    ...page,
+    title: 'Roadside property for sale on Aka–Obot Idim Road, Ibesikpo Asutan',
+    headline: 'Roadside property on Aka–Obot Idim Road',
+    subheadline: 'The plot has direct frontage on a tarred main road. An older building on the site is partly occupied.',
+    description: "The family is offering the land and existing structures for outright purchase. The plot has an irregular boundary. The buyer and family will agree on handover terms and timing.\n\nIf you are considering a shop, office or logistics centre, check the frontage, vehicle access and parking against your requirements. Confirm the survey, title and permitted use before committing to a purchase.",
+    disclosure: 'The property belongs to the family of Divine Bassey, founder of DealMatch Technology Limited. He represents the family in the sale. DealMatch Marketplace coordinates enquiries and private inspections.',
+    facts: page.facts.map(f => {
+      if (f.label === 'Location') return { ...f, value: 'Aka–Obot Idim Road, Ibesikpo Asutan, Akwa Ibom State' }
+      if (f.label === 'Asking price' && f.value === '₦100,000,000') return { ...f, value: '₦90,000,000' }
+      if (f.label === 'Occupancy' && f.value === 'Existing building is occupied') return { ...f, value: 'Building partly occupied' }
+      if (f.label === 'Sale type' && f.value === 'Direct property sale') return { ...f, value: 'Outright sale' }
+      return f
+    }),
+  }
+}
+
 // Plain HTML for link previews and crawlers (WhatsApp, Facebook, Google). People get the app page.
-export function renderCampaignHtml(c, { origin, supabaseUrl }) {
+export function renderCampaignHtml(record, { origin, supabaseUrl }) {
+  const c = publicCampaign(record)
   const url = `${origin}/l/${c.slug}`
   const photo = c.photos && c.photos[0] ? campaignPhotoUrl(supabaseUrl, c.photos[0]) : ''
   const desc = c.subheadline || (c.description || '').slice(0, 200) || c.headline
@@ -89,7 +115,7 @@ export function renderCampaignHtml(c, { origin, supabaseUrl }) {
 <meta name="description" content="${escapeHtml(desc)}">
 <link rel="canonical" href="${escapeHtml(url)}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="DealMatch">
+<meta property="og:site_name" content="${c.template === 'property_sale' ? 'DealMatch Technology Limited' : 'DealMatch'}">
 <meta property="og:title" content="${escapeHtml(c.title)}">
 <meta property="og:description" content="${escapeHtml(desc)}">
 <meta property="og:url" content="${escapeHtml(url)}">

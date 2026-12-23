@@ -74,3 +74,22 @@ test('link preview html carries the title, photo and escaped text', () => {
   assert.match(html, /og:url" content="https:\/\/www\.dealmatch\.com\.ng\/l\/land-uyo"/)
   assert.doesNotMatch(html, /<b>/)
 })
+
+test('the original roadside record is corrected in shared links without affecting edits', async () => {
+  const { publicCampaign } = await import('./campaign.js')
+  const original = {
+    slug: 'commercial-property-for-sale', template: 'property_sale', title: 'Original',
+    headline: 'A Prime Roadside Property Acquisition Opportunity',
+    description: '999 Obot Idim, Aka Road',
+    facts: [{ label: 'Location', value: '999 Obot Idim, Aka Road' }, { label: 'Asking price', value: '₦100,000,000' }],
+  }
+  const html = renderCampaignHtml(original, { origin: 'https://www.dealmatch.com.ng' })
+  assert.match(html, /₦90,000,000/)
+  assert.match(html, /Ibesikpo Asutan/)
+  assert.match(html, /DealMatch Technology Limited/)
+  assert.doesNotMatch(html, /999|100,000,000/)
+  assert.equal(publicCampaign(null), null)
+  for (const updated of [{ ...original, headline: 'Edited' }, { ...original, slug: 'other' }, { ...original, template: 'platform_signup' }]) {
+    assert.equal(publicCampaign(updated), updated)
+  }
+})
