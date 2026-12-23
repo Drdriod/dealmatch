@@ -134,7 +134,7 @@ test('property campaign at phone and desktop widths, including consent and attri
   const record = {
     template: 'property_sale', slug: 'test-sale', title: 'Test property',
     headline: 'Roadside property on Aka–Obot Idim Road', subheadline: 'Direct road access',
-    facts: [{ label: 'Asking price', value: '₦90,000,000' }, { label: 'Approximate land area', value: '701 m²' },
+    facts: [{ label: 'Asking price', value: '₦90,000,000' }, { label: 'Approximate land area', value: '700 m²' },
       { label: 'Sale type', value: 'Outright sale' }, { label: 'Location', value: 'Ibesikpo Asutan' }],
     cta_label: 'Send an enquiry', consent_text: 'Contact me about this enquiry', photos: [],
   }
@@ -155,14 +155,27 @@ test('property campaign at phone and desktop widths, including consent and attri
   }
   await page.setViewportSize({ width: 390, height: 810 })
   await page.locator('a[href="#enquire"]').click()
+  // Let the anchor finish scrolling before WebKit interacts with the form.
+  await page.waitForFunction(() => {
+    const top = document.querySelector('#enquire').getBoundingClientRect().top
+    return top >= -1 && top < 40
+  }, undefined, { timeout: 5000 })
   await page.locator('#c-name').fill('Test Buyer')
   await page.locator('#c-email').fill('buyer@example.org')
   await page.locator('#enquire button[type=submit]').click()
   await page.locator('#enquire [role=alert]').waitFor({ timeout: 3000 })
+  assert.match(await page.locator('#enquire [role=alert]').innerText(), /tick the box/)
   assert.equal(leads.length, 0)
-  await page.locator('#enquire input[type=checkbox]').check()
+  const consent = page.locator('#enquire input[type=checkbox]')
+  await consent.check()
+  assert.ok(await consent.isChecked())
   await page.locator('#enquire button[type=submit]').click()
-  await page.locator('#enquire [role=status]').waitFor({ timeout: 5000 })
+  try {
+    await page.locator('#enquire [role=status]').waitFor({ timeout: 5000 })
+  } catch (err) {
+    const alerts = await page.locator('#enquire [role=alert]').allTextContents()
+    throw new Error(JSON.stringify({ alerts, errors, submissions: leads.length, url: page.url() }), { cause: err })
+  }
   assert.equal(leads.length, 1)
   assert.equal(leads[0].source, 'buyer')
   assert.equal(leads[0].utm.utm_source, 'mail')
