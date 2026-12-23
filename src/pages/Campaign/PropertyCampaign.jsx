@@ -4,7 +4,8 @@ import {
   ArrowDown, ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, FileText,
   Info, MapPin, Maximize2, Ruler, X,
 } from 'lucide-react'
-import styles from './PropertyCampaign.module.css'
+// Bundle the property styles with the route so a failed CSS preload cannot block the listing.
+import propertyStyles from './PropertyCampaign.css?inline'
 
 function CopyLink() {
   const [result, setResult] = useState('')
@@ -18,7 +19,7 @@ function CopyLink() {
     }
   }
   return (
-    <div className={styles.share}>
+    <div className="dmSale_share">
       <button type="button" onClick={copy}>
         {result === 'copied' ? <Check size={16} /> : <Copy size={16} />}
         <span aria-live="polite">{result === 'copied' ? 'Copied' : 'Copy link'}</span>
@@ -41,7 +42,7 @@ function Photos({ photos, name }) {
     setActive(i => (i + by + photos.length) % photos.length)
   }
   return (
-    <section className={styles.photos} aria-label="Property photographs">
+    <section className="dmSale_photos" aria-label="Property photographs">
       {failed ? <p>Photo unavailable</p> : (
         <a href={photos[active]} target="_blank" rel="noopener noreferrer" aria-label="Open full photograph in a new tab">
           <img src={photos[active]} alt={name + ' — photo ' + (active + 1)} onError={() => setFailed(true)} />
@@ -62,7 +63,7 @@ function Photos({ photos, name }) {
 // Decorative contours only. No implied parcel outline, boundary points or map.
 function Contours() {
   return (
-    <svg className={styles.contours} aria-hidden="true" viewBox="0 0 500 320" preserveAspectRatio="xMaxYMin slice" fill="none">
+    <svg className="dmSale_contours" aria-hidden="true" viewBox="0 0 500 320" preserveAspectRatio="xMaxYMin slice" fill="none">
       {Array.from({ length: 26 }, (_, i) => (
         <path key={i} d="M160 -80 C300 -10 415 -80 370 65 S620 134 560 340"
           stroke="currentColor" transform={`translate(${i * 8 - 42} ${-i * 4 + 38})`} />
@@ -82,10 +83,12 @@ export default function PropertyCampaign({ page, photos, paragraphs, enquiry }) 
   const hasSummary = price || area || sale
 
   return (
-    <div className={styles.page}>
+    <div className="dmSale_page">
+      <style>{propertyStyles}</style>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@600;700&amp;display=swap" />
       <header>
-        <div className={styles.wrap}>
-          <a href="https://dealmatchtech.com" className={styles.brand}>
+        <div className="dmSale_wrap">
+          <a href="https://dealmatchtech.com" className="dmSale_brand">
             <img width="2096" height="378" src="/brand/technology-wordmark.svg" alt="DealMatch Technology Limited" />
           </a>
           <nav aria-label="Property navigation">
@@ -95,46 +98,46 @@ export default function PropertyCampaign({ page, photos, paragraphs, enquiry }) 
         </div>
       </header>
       <main>
-        <section className={styles.hero} aria-labelledby="listing-heading">
-          <div className={styles.wrap}>
-            <div className={styles.title}>
-              <p className={styles.kicker}>Property for sale</p>
+        <section className="dmSale_hero" aria-labelledby="listing-heading">
+          <div className="dmSale_wrap">
+            <div className="dmSale_title">
+              <p className="dmSale_kicker">Property for sale</p>
               <h1 id="listing-heading">{page.headline}</h1>
-              {location && <p className={styles.location}><MapPin size={19} aria-hidden="true" />{location.value}</p>}
+              {location && <p className="dmSale_location"><MapPin size={19} aria-hidden="true" />{location.value}</p>}
             </div>
             {hasSummary && (
-              <dl className={styles.summary} aria-label="Sale overview" data-dark="">
+              <dl className="dmSale_summary" aria-label="Sale overview" data-dark="">
                 <Contours />
-                {price && <div className={styles.price}><dt>{price.label}</dt><dd>{price.value}</dd></div>}
+                {price && <div className="dmSale_price"><dt>{price.label}</dt><dd>{price.value}</dd></div>}
                 {area && <div><dt><Ruler size={16} />{area.label}</dt><dd>{area.value}</dd></div>}
                 {sale && <div><dt>{sale.label}</dt><dd>{sale.value}</dd></div>}
               </dl>
             )}
-            <div className={styles.actions}>
+            <div className="dmSale_actions">
               <a href="#enquire">{page.cta_label}<ArrowDown size={18} /></a>
               <a href="#property-details">View details</a>
             </div>
           </div>
         </section>
-        <div className={styles.wrap + ' ' + styles.layout}>
+        <div className="dmSale_wrap dmSale_layout">
           <article id="property-details" tabIndex={-1}>
             {photos.length > 0 && <Photos photos={photos} name={page.headline} />}
             <h2>Property overview</h2>
-            {page.subheadline && <p className={styles.lead}>{page.subheadline}</p>}
+            {page.subheadline && <p className="dmSale_lead">{page.subheadline}</p>}
             {details.length > 0 && (
-              <dl className={styles.facts}>
+              <dl className="dmSale_facts">
                 {details.map((fact, i) => <div key={i}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
               </dl>
             )}
             {paragraphs.map((text, i) => <p key={i}>{text}</p>)}
             {page.documents?.length > 0 && (
-              <section className={styles.note}>
+              <section className="dmSale_note">
                 <h3><FileText size={19} />Documents for review</h3>
                 <ul>{page.documents.map((doc, i) => <li key={i}>{doc}</li>)}</ul>
               </section>
             )}
             {page.disclosure && (
-              <section className={styles.note}>
+              <section className="dmSale_note">
                 <h3><Info size={19} />Seller disclosure</h3>
                 <p>{page.disclosure}</p>
               </section>
@@ -144,7 +147,7 @@ export default function PropertyCampaign({ page, photos, paragraphs, enquiry }) 
         </div>
       </main>
       <footer>
-        <div className={styles.wrap}>
+        <div className="dmSale_wrap">
           <a href="https://dealmatchtech.com">DealMatch Technology Limited <ArrowUpRight size={15} /></a>
           <nav aria-label="More links"><Link to="/">Marketplace</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></nav>
         </div>
