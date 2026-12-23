@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useLocation } from 'react-router-dom'
 import { fetchPublicCampaign } from '@/data/campaignRepository'
 import PropertyCampaign from './PropertyCampaign'
-import { publicCampaign, campaignPhotoUrl, cleanSource, pickUtm, validateLead } from '@/lib/campaign'
+import { campaignPhotoUrl, cleanSource, pickUtm, validateLead } from '@/lib/campaign'
 import { whatsappLink } from '@/lib/supportContacts'
 import { btnPrimary, btnSecondary, inputCls, linkCls } from '@/components/ui/styles'
 
@@ -40,7 +40,7 @@ function Campaign({ slug }) {
     fetchPublicCampaign(slug).then(({ data, error: err }) => {
       if (!live) return
       if (err || !data) setState({ status: 'missing', page: null })
-      else setState({ status: 'ready', page: publicCampaign(data) })
+      else setState({ status: 'ready', page: data })
     })
     return () => { live = false }
   }, [slug])
