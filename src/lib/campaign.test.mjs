@@ -74,3 +74,16 @@ test('link preview html carries the title, photo and escaped text', () => {
   assert.match(html, /og:url" content="https:\/\/www\.dealmatch\.com\.ng\/l\/land-uyo"/)
   assert.doesNotMatch(html, /<b>/)
 })
+
+test('property previews reflect the current published facts and company brand', () => {
+  const campaign = {
+    template: 'property_sale', slug: 'sale', title: 'Roadside site', headline: 'Roadside property',
+    facts: [{ label: 'Location', value: 'Market Road' }, { label: 'Asking price', value: '₦75,000,000' }],
+  }
+  const options = { origin: 'https://www.dealmatch.com.ng' }
+  const html = renderCampaignHtml(campaign, options)
+  assert.match(html, /og:site_name" content="DealMatch Technology Limited"/)
+  assert.match(html, /Location: Market Road/)
+  assert.match(html, /Asking price: ₦75,000,000/)
+  assert.match(renderCampaignHtml({ ...campaign, template: 'platform_signup' }, options), /og:site_name" content="DealMatch"/)
+})

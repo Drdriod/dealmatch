@@ -89,7 +89,7 @@ export function renderCampaignHtml(c, { origin, supabaseUrl }) {
 <meta name="description" content="${escapeHtml(desc)}">
 <link rel="canonical" href="${escapeHtml(url)}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="DealMatch">
+<meta property="og:site_name" content="${c.template === 'property_sale' ? 'DealMatch Technology Limited' : 'DealMatch'}">
 <meta property="og:title" content="${escapeHtml(c.title)}">
 <meta property="og:description" content="${escapeHtml(desc)}">
 <meta property="og:url" content="${escapeHtml(url)}">

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useLocation } from 'react-router-dom'
 import { fetchPublicCampaign } from '@/data/campaignRepository'
+import PropertyCampaign from './PropertyCampaign'
 import { campaignPhotoUrl, cleanSource, pickUtm, validateLead } from '@/lib/campaign'
 import { whatsappLink } from '@/lib/supportContacts'
 import { btnPrimary, btnSecondary, inputCls, linkCls } from '@/components/ui/styles'
@@ -19,6 +20,10 @@ function setMeta(name, content, attr = 'name') {
 
 export default function CampaignPage() {
   const { slug } = useParams()
+  return <Campaign key={slug} slug={slug} />
+}
+
+function Campaign({ slug }) {
   const { search } = useLocation()
   const [state, setState] = useState({ status: 'loading', page: null })
   const [active, setActive] = useState(0)
@@ -70,6 +75,7 @@ export default function CampaignPage() {
 
   async function submit(e) {
     e.preventDefault()
+    if (sending || sent) return
     setError('')
     const problem = validateLead(form)
     if (problem) { setError(problem); return }
@@ -93,6 +99,55 @@ export default function CampaignPage() {
   const labels = LABELS[page?.template] || LABELS.property_sale
   const photos = (page?.photos || []).map((p) => campaignPhotoUrl(import.meta.env.VITE_SUPABASE_URL, p))
   const paragraphs = String(page?.description || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
+
+  const property = page?.template === 'property_sale'
+  const enquiry = page && (
+    <section id="enquire" tabIndex={-1} className="rounded-2xl border border-line bg-white p-5">
+      <h2 className="mb-1 text-base font-bold">{page.cta_label}</h2>
+      {property && !sent && <p className="mb-4 text-sm">Ask a question or suggest two times for a private inspection. Leave a phone number or email so we can reply.</p>}
+      {sent ? (
+        <p className="text-sm" role="status">Thank you. We have your enquiry and will contact you using the details you gave.</p>
+      ) : (
+        <form onSubmit={submit} className="mt-3 space-y-3" noValidate>
+          <div>
+            <label htmlFor="c-name" className="mb-1 block text-sm font-semibold">Your name</label>
+            <input id="c-name" required className={inputCls} value={form.name} onChange={set('name')} autoComplete="name" maxLength={100} />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="c-phone" className="mb-1 block text-sm font-semibold">Phone</label>
+              <input id="c-phone" type="tel" inputMode="tel" className={inputCls} value={form.phone} onChange={set('phone')} autoComplete="tel" />
+            </div>
+            <div>
+              <label htmlFor="c-email" className="mb-1 block text-sm font-semibold">Email {!property && <span className="font-normal text-warm">(or phone)</span>}</label>
+              <input id="c-email" type="email" className={inputCls} value={form.email} onChange={set('email')} autoComplete="email" maxLength={200} />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="c-msg" className="mb-1 block text-sm font-semibold">Message <span className="font-normal text-warm">(optional)</span></label>
+            <textarea id="c-msg" rows={3} placeholder={property ? 'Your plans for the site, questions or preferred times' : undefined} className={inputCls} value={form.message} onChange={set('message')} maxLength={2000} />
+          </div>
+          {/* Spam trap: people never see or fill this. */}
+          <div aria-hidden="true" style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }}>
+            <label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></label>
+          </div>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" required className="mt-1 h-4 w-4" checked={form.consent} onChange={set('consent')} />
+            <span>{page.consent_text} {property && <Link className="underline" to="/privacy" target="_blank" rel="noopener">Privacy policy</Link>}</span>
+          </label>
+          {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
+          <div className="flex flex-wrap gap-3">
+            <button type="submit" disabled={sending} className={btnPrimary}>{sending ? 'Sending…' : page.cta_label}</button>
+            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={btnSecondary}>Chat with DealMatch support</a>}
+          </div>
+        </form>
+      )}
+    </section>
+  )
+
+  if (property) {
+    return <PropertyCampaign page={page} photos={photos} paragraphs={paragraphs} enquiry={enquiry} />
+  }
 
   return (
     <div className="min-h-screen bg-cream text-deep">
@@ -172,46 +227,7 @@ export default function CampaignPage() {
               <p className="rounded-2xl border border-line bg-sand p-4 text-sm text-bark">{page.disclosure}</p>
             )}
 
-            <section id="enquire" className="rounded-2xl border border-line bg-white p-5">
-              <h2 className="mb-1 text-base font-bold">{page.cta_label}</h2>
-              {sent ? (
-                <p className="text-sm" role="status">Thank you. We have your enquiry and will contact you using the details you gave.</p>
-              ) : (
-                <form onSubmit={submit} className="mt-3 space-y-3" noValidate>
-                  <div>
-                    <label htmlFor="c-name" className="mb-1 block text-sm font-semibold">Your name</label>
-                    <input id="c-name" className={inputCls} value={form.name} onChange={set('name')} autoComplete="name" maxLength={100} />
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="c-phone" className="mb-1 block text-sm font-semibold">Phone</label>
-                      <input id="c-phone" type="tel" inputMode="tel" className={inputCls} value={form.phone} onChange={set('phone')} autoComplete="tel" />
-                    </div>
-                    <div>
-                      <label htmlFor="c-email" className="mb-1 block text-sm font-semibold">Email <span className="font-normal text-warm">(or phone)</span></label>
-                      <input id="c-email" type="email" className={inputCls} value={form.email} onChange={set('email')} autoComplete="email" maxLength={200} />
-                    </div>
-                  </div>
-                  <div>
-                    <label htmlFor="c-msg" className="mb-1 block text-sm font-semibold">Message <span className="font-normal text-warm">(optional)</span></label>
-                    <textarea id="c-msg" rows={3} className={inputCls} value={form.message} onChange={set('message')} maxLength={2000} />
-                  </div>
-                  {/* Spam trap: people never see or fill this. */}
-                  <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', height: 0, overflow: 'hidden' }}>
-                    <label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></label>
-                  </div>
-                  <label className="flex items-start gap-2 text-sm">
-                    <input type="checkbox" className="mt-1 h-4 w-4" checked={form.consent} onChange={set('consent')} />
-                    <span>{page.consent_text}</span>
-                  </label>
-                  {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
-                  <div className="flex flex-wrap gap-3">
-                    <button type="submit" disabled={sending} className={btnPrimary}>{sending ? 'Sending…' : page.cta_label}</button>
-                    {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className={btnSecondary}>Chat with DealMatch support</a>}
-                  </div>
-                </form>
-              )}
-            </section>
+            {enquiry}
           </>
         )}
       </main>
