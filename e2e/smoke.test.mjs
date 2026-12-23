@@ -40,10 +40,13 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers
 // checks only make sense on a desktop-sized screen.
 const desktopOnly = { skip: process.env.DEVICE ? 'desktop menu: not shown on a phone' : false }
 
-async function newPage({ categoriesDown = true } = {}) {
+async function newPage({ categoriesDown = true, serviceWorkers = 'allow' } = {}) {
   const device = process.env.DEVICE ? devices[process.env.DEVICE] : null
   if (process.env.DEVICE && !device) throw new Error('Unknown DEVICE: ' + process.env.DEVICE)
-  const page = await browser.newPage(device ? { ...device } : { viewport: { width: 1280, height: 900 } })
+  const page = await browser.newPage({
+    ...(device || { viewport: { width: 1280, height: 900 } }),
+    serviceWorkers,
+  })
   const errors = []
   // WebKit reports a locally answered cross-origin request as an unhandled "Returned response is null"
   // error (plus the request's address). It is a test-harness artefact of the mock, not an app error, so
@@ -129,7 +132,9 @@ test('the providers page loads with its search prompt and no script errors when 
 })
 
 test('property campaign at phone and desktop widths, including consent and attribution', async t => {
-  const { page, errors } = await newPage()
+  // The production worker claims clients after load. Keep this mock-only test's
+  // RPC and lead requests under Playwright interception throughout navigation.
+  const { page, errors } = await newPage({ serviceWorkers: 'block' })
   t.after(() => page.close())
   const record = {
     template: 'property_sale', slug: 'test-sale', title: 'Test property',
@@ -138,9 +143,9 @@ test('property campaign at phone and desktop widths, including consent and attri
       { label: 'Sale type', value: 'Outright sale' }, { label: 'Location', value: 'Ibesikpo Asutan' }],
     cta_label: 'Send an enquiry', consent_text: 'Contact me about this enquiry', photos: [],
   }
-  await page.route('**/rpc/get_published_campaign*', r => r.fulfill({ headers: CORS, json: record }))
+  await page.route(url => url.pathname.endsWith('/rpc/get_published_campaign'), r => r.fulfill({ headers: CORS, json: record }))
   const leads = []
-  await page.route('**/api/platform?resource=campaign-*', r => {
+  await page.route(url => url.pathname === '/api/platform' && /^campaign-(visit|lead)$/.test(url.searchParams.get('resource')), r => {
     if (r.request().url().includes('campaign-lead')) leads.push(r.request().postDataJSON())
     return r.fulfill({ json: { ok: true } })
   })
